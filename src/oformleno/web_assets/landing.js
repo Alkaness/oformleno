@@ -6,18 +6,20 @@ export default function ({ parentElement, data, setTriggerValue }) {
     platformSkip.textContent = "Перейти до основного вмісту";
     platformSkip.setAttribute("aria-label", "Перейти до основного вмісту");
   }
+  // After a deploy, Streamlit can serve this file with a cached older script that sends no data.
+  const links = data ?? {};
   const root = parentElement.querySelector("#oformleno-landing");
   const dialog = root.querySelector("dialog");
   const lead = root.querySelector(".lead");
-  if (data.lead_form) {
-    lead.href = data.lead_form;
+  if (links.lead_form) {
+    lead.href = links.lead_form;
     lead.hidden = false;
   }
-  if (data.counter_script && !window.goatcounter) {
+  if (links.counter_script && !window.goatcounter) {
     // Streamlit Cloud shows the app in an iframe, where GoatCounter ignores hits by default.
-    window.goatcounter = { no_onload: true, allow_frame: true, endpoint: data.counter_url, early: [] };
+    window.goatcounter = { no_onload: true, allow_frame: true, endpoint: links.counter_url, early: [] };
     const script = document.createElement("script");
-    script.src = data.counter_script;
+    script.src = links.counter_script;
     script.onload = () => window.goatcounter.early.forEach((hit) => window.goatcounter.count(hit));
     document.head.append(script);
   }
