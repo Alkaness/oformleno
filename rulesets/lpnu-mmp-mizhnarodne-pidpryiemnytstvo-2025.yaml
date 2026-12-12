@@ -1,0 +1,89 @@
+id: lpnu-mmp-mizhnarodne-pidpryiemnytstvo-2025
+title: "Контрольна робота з «Міжнародного підприємництва», кафедра ММП, НУ «Львівська політехніка» (2025)"
+status: reviewed
+source: "Міжнародне підприємництво: Методичні вказівки до виконання контрольної роботи, Львів, 2025"
+source_review: specs/001-mvp-checker/profiles-source-review.md
+sources:
+  - id: methodics
+    file: "Методичні_вказівки_до_виконання_контрольної_роботи_2025.docx"
+    sha256: 62bb3eaf603a59d50687e2b43d221929518e0e1d61439a386807e31bc0192089
+profile_note: "Методичка задає лише аркуш, шрифт, інтервал, рекомендовані поля та склад роботи. Вимог до заголовків, підписів і номерів сторінок у ній немає, тому програма їх не перевіряє."
+applicability:
+  institution: "НУ «Львівська політехніка»"
+  department: "Менеджменту і міжнародного підприємництва (ММП)"
+  discipline: "Міжнародне підприємництво"
+  work_type: "Контрольна робота"
+  year: 2025
+  document_types: [control_work]
+# Технічний допуск MVP; це не цитата і не окрема вимога методички.
+tolerance_mm: 0.5
+
+# Перелік визначає розпізнавання ролі, а не обов'язкову наявність усіх частин.
+structural_headings:
+  - ЗМІСТ
+  - ВСТУП
+  - ВИСНОВКИ
+  - СПИСОК ВИКОРИСТАНОЇ ЛІТЕРАТУРИ
+  - СПИСОК ЛІТЕРАТУРИ
+  - ДОДАТКИ
+
+rules:
+  - id: R01
+    name: Формат сторінки
+    params: {width_mm: 210, height_mm: 297}
+    severity: error
+    autofix: true
+    source_id: methodics
+    source_location: "с. 3, розділ ІІ"
+    quote: "на аркушах формату А4 (297х210мм)"
+
+  - id: R02
+    name: Поля
+    params: {left_mm: 25, top_mm: 20, bottom_mm: 20, right_mm: 10}
+    severity: warning
+    autofix: true
+    source_id: methodics
+    source_location: "с. 3, розділ ІІ"
+    quote: "Рекомендовані поля: ліве – 25мм, праве – 10мм, верхнє та нижнє – 20мм."
+
+  - id: R03
+    name: Шрифт основного тексту
+    params: {role: body, font: Times New Roman}
+    severity: error
+    autofix: true
+    source_id: methodics
+    source_location: "с. 3, розділ ІІ"
+    quote: "Шрифт Times New Roman 14"
+
+  - id: R04
+    name: Розмір шрифту основного тексту
+    params: {role: body, size_pt: 14}
+    severity: error
+    autofix: true
+    source_id: methodics
+    source_location: "с. 3, розділ ІІ"
+    quote: "Шрифт Times New Roman 14"
+
+  - id: R05
+    name: Міжрядковий інтервал основного тексту
+    params: {role: body, line_spacing: 1.5}
+    severity: error
+    autofix: true
+    source_id: methodics
+    source_location: "с. 3, розділ ІІ"
+    quote: "міжрядковий інтервал – 1,5"
+
+manual_checks:
+  - id: M01
+    name: Титульна сторінка
+    source_id: methodics
+    source_location: "с. 3 і 17, Додаток А"
+    quote: "титульну сторінку, оформлену згідно із взірцем, наведеним у Додатку А;"
+    manual_reason: "Порівняйте титульну сторінку зі зразком у Додатку А: склад і порядок записів програма не оцінює."
+
+  - id: M02
+    name: Обсяг роботи
+    source_id: methodics
+    source_location: "с. 3, розділ ІІ"
+    quote: "Рекомендований обсяг готової роботи – 20-25 сторінок."
+    manual_reason: "Кількість сторінок визначає Word після компонування; обсяг рекомендований."
