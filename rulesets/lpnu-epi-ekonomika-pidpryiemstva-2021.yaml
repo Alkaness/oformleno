@@ -1,0 +1,191 @@
+id: lpnu-epi-ekonomika-pidpryiemstva-2021
+title: "Курсовий проєкт з «Економіки підприємства», кафедра ЕПІ, НУ «Львівська політехніка» (2021)"
+status: reviewed
+source: "Економіка підприємства: Методичні вказівки до виконання курсового проєкту, Львів, 2021"
+source_review: specs/001-mvp-checker/profiles-source-review.md
+sources:
+  - id: methodics
+    file: "Курсова_робота.doc"
+    sha256: 915493a07846f42e34b4d72efcca8f1b8570a6a7295634a8c230bf57bcf44666
+  - id: decision
+    kind: user_decision
+    description: "Розмір 203 × 288 мм у методичці вважаємо опискою й перевіряємо стандартний A4."
+    decision_date: "2026-12-12"
+applicability:
+  institution: "НУ «Львівська політехніка»"
+  department: "Економіки підприємства та інвестицій (ЕПІ)"
+  discipline: "Економіка підприємства"
+  work_type: "Курсовий проєкт"
+  year: 2021
+  document_types: [course_project]
+# Технічний допуск MVP; це не цитата і не окрема вимога методички.
+tolerance_mm: 0.5
+
+# Перелік визначає розпізнавання ролі, а не обов'язкову наявність усіх частин.
+structural_headings:
+  - ЗМІСТ
+  - ВСТУП
+  - ВИСНОВКИ
+  - СПИСОК ВИКОРИСТАНОЇ ЛІТЕРАТУРИ
+  - СПИСОК ВИКОРИСТАНИХ ДЖЕРЕЛ
+  - ДОДАТКИ
+numbered_headings:
+  - РОЗДІЛ
+
+rules:
+  - id: R01
+    name: Формат сторінки
+    params: {width_mm: 210, height_mm: 297}
+    severity: error
+    autofix: true
+    source_id: methodics
+    source_location: "розділ 5.2, с. 38 електронного файлу"
+    quote: "Текст заповнюється на одному боці листка білого паперу розміром 203 х 288 мм"
+    parameter_sources: {width_mm: decision, height_mm: decision}
+
+  - id: R02
+    name: Поля
+    params: {left_mm: 25, top_mm: 20, bottom_mm: 25, right_mm: 10}
+    severity: error
+    autofix: true
+    source_id: methodics
+    source_location: "розділ 5.2, с. 38 електронного файлу"
+    quote: "На кожному аркуші повинні бути поля: ліворуч та знизу - 25 мм, зверху - 20 мм, праворуч - 10 мм."
+
+  - id: R03
+    name: Шрифт основного тексту
+    params: {role: body, font: Times New Roman}
+    severity: error
+    autofix: true
+    source_id: methodics
+    source_location: "розділ 5.2, с. 38 електронного файлу"
+    quote: "шрифтом Times New Roman, розмір 14 пт."
+
+  - id: R04
+    name: Розмір шрифту основного тексту
+    params: {role: body, size_pt: 14}
+    severity: error
+    autofix: true
+    source_id: methodics
+    source_location: "розділ 5.2, с. 38 електронного файлу"
+    quote: "шрифтом Times New Roman, розмір 14 пт."
+
+  - id: R05
+    name: Міжрядковий інтервал основного тексту
+    params: {role: body, line_spacing: 1.5}
+    severity: error
+    autofix: true
+    source_id: methodics
+    source_location: "розділ 5.2, с. 38 електронного файлу"
+    quote: "(1,5 міжлінійних інтервалів)"
+
+  - id: R06
+    name: Заголовки розділів
+    params: {uppercase: true}
+    severity: error
+    autofix: true
+    source_id: methodics
+    source_location: "розділ 5.2, с. 39 електронного файлу"
+    quote: "Заголовки розділів пишуть або друкуютьпрописними буквами, заголовки параграфів - стрічковими (крім першої прописної)."
+
+  - id: R08
+    name: Підписи рисунків
+    params: {label: "Рис."}
+    severity: error
+    autofix: false
+    source_id: methodics
+    source_location: "розділ 5.2, с. 39 електронного файлу"
+    quote: "Номер рисунку має складатися із номеру розділу (глави) і порядкового номеру рисунку, розділених крапкою, наприклад, “Рис.1.2” (другий рисунок першого розділу). Кожний рисунок повинен мати змістовну назву."
+
+  - id: R09
+    name: Підписи таблиць
+    params: {label: Таблиця, position: above, align: right}
+    severity: error
+    autofix: false
+    source_id: methodics
+    source_location: "розділ 5.2, с. 39 електронного файлу"
+    quote: "Над правим верхнім кутом таблиці розміщується напис “Таблиця” з зазначенням порядкового номера таблиці."
+    supporting_quote: "Кожна таблиця має мати змістовний заголовок, який розміщується під словом “Таблиця” з її номером."
+
+  - id: R10
+    name: Номер сторінки
+    params: {position: top-right, first_page_header: absent}
+    severity: error
+    autofix: false
+    source_id: methodics
+    source_location: "розділ 5.2, с. 39 електронного файлу"
+    quote: "Номер сторінки проставляється арабськими цифрами у правому верхньому куті. На сторінці титульного аркушу номер сторінки не ставиться."
+
+  - id: R11
+    name: Заголовки розділів і параграфів
+    params: {uppercase: false, trailing_period: false, underline: false, number_period: true}
+    severity: error
+    autofix: false
+    source_id: methodics
+    source_location: "розділ 5.2, с. 39 електронного файлу"
+    quote: "В кінці заголовку крапку не ставлять. Не слід підкреслювати заголовки і розбивати слова при переносах."
+    supporting_quote: "Після номеру розділу ставиться крапка. Параграфи слід нумерувати арабськими цифрами в межах кожного розділу. Номер параграфу повинен складатися із номеру розділу та підрозділу, розділених крапкою. У кінці ставиться крапка, наприклад, “2.1.”"
+
+  - id: R15
+    name: Продовження таблиці
+    params: {wording: Продовження таблиці}
+    severity: error
+    autofix: false
+    source_id: methodics
+    source_location: "розділ 5.2, с. 39 електронного файлу"
+    quote: "над нею розмістити слова “Продовження таблиці” з зазначенням її номера."
+
+  - id: R16
+    name: Номери й пояснення формул
+    params: {number_period: true, explanation_colon: false}
+    severity: error
+    autofix: false
+    source_id: methodics
+    source_location: "розділ 5.2, с. 39–40 електронного файлу"
+    quote: "Номер формули має складатися із номеру розділу (глави) і порядкового номеру формули, розділених крапкою, наприклад, “(1.2.)”"
+    supporting_quote: "Перший рядок починають зі слова “де”, дві крапки після нього не ставлять."
+
+  - id: R17
+    name: Додатки
+    params: {align: right, start_on_new_page: true}
+    severity: error
+    autofix: false
+    source_id: methodics
+    source_location: "розділ 5.2, с. 40 електронного файлу"
+    quote: "Кожний додаток починається з нової сторінки, в правому верхньому куті друкується (вписується) слово “Додаток”."
+
+manual_checks:
+  - id: M01
+    name: Завдання після титульної сторінки
+    source_id: methodics
+    source_location: "розділ 5.2, с. 39 електронного файлу"
+    quote: "На наступній сторінці курсової роботи наводиться завдання для її виконання з вказанням індивідуальних коефіцієнтів, видів виробів і номеру варіанту за списком в групі."
+    manual_reason: "Перевірте наявність і зміст аркуша завдання самі."
+
+  - id: M02
+    name: Перенесення в заголовках
+    source_id: methodics
+    source_location: "розділ 5.2, с. 39 електронного файлу"
+    quote: "Не слід підкреслювати заголовки і розбивати слова при переносах."
+    manual_reason: "Автоматичні переноси Word видно лише після компонування."
+
+  - id: M03
+    name: Порожні клітинки таблиць
+    source_id: methodics
+    source_location: "розділ 5.2, с. 39 електронного файлу"
+    quote: "Якщо цифрові дані в якійсь стрічці таблиці не приводяться, то в ній ставлять риску."
+    manual_reason: "Програма не відрізняє відсутні дані від об’єднаних чи допоміжних клітинок."
+
+  - id: M04
+    name: Розташування номера формули
+    source_id: methodics
+    source_location: "розділ 5.2, с. 40 електронного файлу"
+    quote: "Номер формули слід брати у круглі дужки і розташовувати праворуч на рівні нижньої строки формули, до якої він відноситься."
+    manual_reason: "Позицію задають табуляція або невидима таблиця; перевірте її на сторінці."
+
+  - id: M05
+    name: Заголовки додатків
+    source_id: methodics
+    source_location: "розділ 5.2, с. 40 електронного файлу"
+    quote: "Кожний додаток повинен мати технічний заголовок."
+    manual_reason: "Наявність змістовної назви під словом «Додаток» перевірте самі."
