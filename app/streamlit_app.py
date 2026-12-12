@@ -1,12 +1,27 @@
 """Local Oformleno demo. Run: streamlit run app/streamlit_app.py."""
 
 import base64
+import sys
 from importlib.resources import files
 
 import streamlit as st
 
-from oformleno import web
-from oformleno.web import WebState, accept_upload, clear_result, reveal_copy, view_data
+import oformleno
+
+# Streamlit Cloud pulls new code into a running Python. Rules are imported on demand, so old and
+# new modules would mix. Packages older than is_current() are outdated by definition.
+if not getattr(oformleno, "is_current", lambda: False)():
+    for _name in [name for name in sys.modules if name.split(".")[0] == "oformleno"]:
+        sys.modules.pop(_name, None)
+
+from oformleno.web import (  # noqa: E402
+    WebState,
+    accept_upload,
+    clear_result,
+    profile_options,
+    reveal_copy,
+    view_data,
+)
 
 st.set_page_config(page_title="Оформлено · Перевірка документа", layout="wide")
 
@@ -79,12 +94,9 @@ def _reset() -> None:
     clear_result(_state())
 
 
-# After a deploy, Streamlit Cloud can run this script with the older cached module.
-_PROFILES = getattr(web, "profile_options", list)()
-
 _INTERFACE(
     key="oformleno_interface",
-    data={**view_data(_state()), "profiles": _PROFILES},
+    data={**view_data(_state()), "profiles": profile_options()},
     on_upload_change=_upload,
     on_reveal_change=_reveal,
     on_reset_change=_reset,

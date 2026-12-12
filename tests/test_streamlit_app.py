@@ -3,6 +3,7 @@
 import base64
 import json
 import re
+import sys
 from pathlib import Path
 
 from docx import Document
@@ -100,9 +101,19 @@ def test_landing_lists_every_guide_that_the_checker_offers():
     assert "Немає вашої методички? Надішліть її нам, і ми додамо" in html
 
 
-def test_checker_works_with_a_module_cached_before_the_deploy(monkeypatch):
+def test_modules_loaded_before_a_deploy_are_replaced(monkeypatch):
+    loaded = {name: sys.modules[name] for name in sys.modules if name.startswith("oformleno")}
+    assert view(checker())["profiles"] and sys.modules["oformleno.web"] is loaded["oformleno.web"]
+    monkeypatch.delattr("oformleno.is_current")
     monkeypatch.delattr("oformleno.web.profile_options")
-    assert view(checker())["profiles"] == []
+    try:
+        assert len(view(checker())["profiles"]) == 5
+        assert sys.modules["oformleno.web"] is not loaded["oformleno.web"]
+    finally:
+        # Other tests hold classes of the first import.
+        for name in [name for name in sys.modules if name.startswith("oformleno")]:
+            del sys.modules[name]
+        sys.modules.update(loaded)
 
 
 def test_initial_app_is_ukrainian_with_no_retained_uploads():

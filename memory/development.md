@@ -11,11 +11,12 @@
   the drawing font. The original guide wins over the user's excerpts. The
   profiles have been tested on synthetic documents only, not on student works.
   Open user decision: the landing invites visitors to send a guide, but gives
-  no address. Commit and push to `001-mvp-checker` were requested; new Python
-  modules on Streamlit Cloud need a Reboot that only the user can do. Commit
-  41c2a1d broke uploads on the public site: the cached older model rejected the
-  new key fields in the EOM YAML. The key now stays in `ruleset.py`. Before a
-  push, run the previous Python with every new asset and ruleset.
+  no address. Commit and push to `001-mvp-checker` were requested. Commit 41c2a1d
+  broke uploads on the public site: the running older model rejected new key
+  fields in the EOM YAML. Commit 3da9948 fixed that, but on-demand imports then
+  mixed new rules with the older model. The app now re-imports the package when
+  its files changed. Before a push, start the previous release, open the site,
+  copy the new files over it and upload a demo, as Streamlit Cloud does.
 - **T026 pricing fake-door test complete locally (2026-12-12).** The user set
   the prices (0, 29, 149 per semester, 20 per student per year), the dialog
   text, the event names and the hypothesis: at least 10% of landing visitors
