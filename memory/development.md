@@ -9,7 +9,8 @@
   reliably are manual checks; no rule code was added. The upgrade rehearsal found
   that a deploy with only new YAML files kept the old guide list, so
   `is_current()` now watches `rulesets/*.yaml` too. Tested on synthetic documents
-  only, not on student works.
+  only, not on student works. Published as 7ca9a5e; CI passed and all eight
+  guides were verified on the public site.
 - **T027–T033 four economics profiles complete locally (2026-12-12).** The user
   supplied four guides and asked for selectable profiles next to EOM: MMP
   International Economics 2026, MMP International Business 2025, TPE
