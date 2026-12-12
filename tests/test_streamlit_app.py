@@ -88,6 +88,23 @@ def test_landing_contacts_goatcounter_only_with_a_code():
     }
 
 
+def test_landing_lists_every_guide_that_the_checker_offers():
+    html = landing().html_content
+    items = re.findall(r"<li>(Кафедра [^<]+)</li>", html)
+    profiles = view(checker())["profiles"]
+    assert len(items) == len(profiles) == 5
+    for profile in profiles:
+        year = profile["work"].rsplit(" · ", 1)[1]
+        discipline = profile["work"].split(" · ")[0] if profile["work"].count(" · ") == 2 else ""
+        assert any(item.endswith(year) and discipline in item for item in items)
+    assert "Немає вашої методички? Надішліть її нам, і ми додамо" in html
+
+
+def test_checker_works_with_a_module_cached_before_the_deploy(monkeypatch):
+    monkeypatch.delattr("oformleno.web.profile_options")
+    assert view(checker())["profiles"] == []
+
+
 def test_initial_app_is_ukrainian_with_no_retained_uploads():
     app = checker()
     assert view(app)["report"] is None

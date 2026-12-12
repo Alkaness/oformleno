@@ -26,8 +26,9 @@ html, body, #root, .stApp { height: auto; min-height: 100vh; }
 #oformleno-root .app-field-value { border: 1px solid #dcded9; border-radius: 8px;
   padding: 16px; margin-top: 8px; }
 #oformleno-root .app-mode { margin-bottom: 32px; }
-#oformleno-root .app-mode select { display: block; width: 100%; min-height: 48px;
-  font: inherit; color: inherit; background: #fff; }
+#oformleno-root .app-fields > :nth-child(3) { grid-column: 1 / -1; }
+#oformleno-root .app-fields select, #oformleno-root .app-mode select { display: block;
+  width: 100%; min-height: 48px; text-overflow: ellipsis; font: inherit; color: inherit; background: #fff; }
 #oformleno-root .app-dropzone { border: 1px dashed #b6bab2; border-radius: 12px;
   background: #f6f6f3; padding: 32px 24px; text-align: center; }
 #oformleno-root .app-dropzone.dragover { border-color: #0f0f0f; background: #edf6df; }
@@ -56,7 +57,7 @@ html, body, #root, .stApp { height: auto; min-height: 100vh; }
 #oformleno-root .app-reset:hover { color: #0f0f0f; background: #f6f6f3 !important; }
 #oformleno-root .app-scope { padding: 0; list-style: none; margin: 24px 0 32px; }
 #oformleno-root .app-scope li { padding: 16px; border: 1px solid #dcded9;
-  border-radius: 8px; margin-bottom: 24px; }
+  border-radius: 8px; margin-bottom: 8px; }
 #oformleno-root .app-error { padding: 16px; color: #ab342b; background: #fff2ef;
   border-radius: 8px; }
 #oformleno-root .app-ready { padding: 16px; color: #23613c; background: #edf6ef;

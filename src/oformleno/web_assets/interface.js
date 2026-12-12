@@ -132,7 +132,7 @@ export default function ({ parentElement, data, setTriggerValue }) {
         </section>
         <aside aria-labelledby="scope-title">
           <h2 id="scope-title">Вимоги кафедри ЕОМ</h2>
-          <p>НУ «Львівська політехніка»<br>Профіль оформлення 2026 року.</p>
+          <p class="app-guide">НУ «Львівська політехніка»<br>Профіль оформлення 2026 року.</p>
           <ul class="app-scope"><li>Формат сторінки та поля</li><li>Шрифт і міжрядковий інтервал</li>
             <li>Заголовки, рисунки й таблиці</li><li>Нумерація сторінок</li></ul>
           <h2>Межі перевірки</h2>
@@ -152,13 +152,77 @@ export default function ({ parentElement, data, setTriggerValue }) {
         ? "Для тексту без стилів кафедри. Звичайні абзаци перевіряємо як основний текст; заголовки, підписи й таблиці мають окремі вимоги."
         : "Основний текст визначаємо за відомими стилями Word. Звичайні абзаци без підтвердженої ролі потребують ручного перегляду.";
     });
+    // After a deploy, Streamlit can serve this file with a cached older script
+    // that sends no profiles and accepts only the default guide.
+    const profiles = data.profiles ?? [];
+    const selects = [];
+    let profile = null;
+    if (profiles.length) {
+      const guideKey = Symbol.for("oformleno.interface.guide");
+      const fields = root.querySelector(".app-fields");
+      const unique = (items, key) => [...new Set(items.map((item) => item[key]))];
+      const addSelect = (id, text, onChange) => {
+        const field = document.createElement("div");
+        const label = document.createElement("label");
+        label.className = "app-field-label";
+        label.htmlFor = id;
+        label.textContent = text;
+        const element = document.createElement("select");
+        element.id = id;
+        element.className = "app-field-value";
+        element.addEventListener("change", onChange);
+        field.append(label, element);
+        fields.append(field);
+        selects.push(element);
+        return element;
+      };
+      const fill = (element, values, chosen) => {
+        element.replaceChildren(...values.map(([value, text]) => new Option(text, value)));
+        if (chosen) element.value = chosen;
+      };
+      const names = (values) => values.map((value) => [value, value]);
+      const show = () => {
+        profile = profiles.find((item) => item.id === work.value);
+        parentElement[guideKey] = profile.id;
+        root.querySelector("#scope-title").textContent = "Вимоги методички";
+        const lines = [profile.institution, profile.department, profile.work];
+        root.querySelector(".app-guide").replaceChildren(
+          ...lines.flatMap((line, index) => index ? [document.createElement("br"), line] : [line]));
+        root.querySelector(".app-scope").replaceChildren(...profile.requirements.map((name) => {
+          const item = document.createElement("li");
+          item.textContent = name;
+          return item;
+        }));
+      };
+      const fillWorks = (chosen) => {
+        fill(work, profiles.filter((item) => item.institution === institution.value
+          && item.department === department.value).map((item) => [item.id, item.work]), chosen);
+        show();
+      };
+      const fillDepartments = (chosen) => {
+        fill(department, names(unique(
+          profiles.filter((item) => item.institution === institution.value), "department")),
+        chosen?.department);
+        fillWorks(chosen?.id);
+      };
+      fields.replaceChildren();
+      const institution = addSelect("guide-institution", "Заклад освіти", () => fillDepartments());
+      const department = addSelect("guide-department", "Кафедра", () => fillWorks());
+      const work = addSelect("guide-work", "Дисципліна й тип роботи", show);
+      // The choice survives a reset, so a corrected copy is checked by the same guide.
+      const initial = profiles.find((item) => item.id === parentElement[guideKey]) ?? profiles[0];
+      fill(institution, names(unique(profiles, "institution")), initial.institution);
+      fillDepartments(initial);
+    }
+    const lock = (value) => {
+      [choose, mode, ...selects].forEach((element) => { element.disabled = value; });
+    };
     const choose = button("Обрати файл", () => input.click());
     zone.append(choose);
     const check = button("Перевірити документ", async () => {
       if (!selected || reader) return;
       check.disabled = true;
-      choose.disabled = true;
-      mode.disabled = true;
+      lock(true);
       status.textContent = "Перевіряємо документ і готуємо окрему копію…";
       reader = new FileReader();
       reader.onerror = () => {
@@ -169,13 +233,13 @@ export default function ({ parentElement, data, setTriggerValue }) {
         status.textContent = "";
         error.textContent = "Не вдалося прочитати файл. Оберіть його ще раз.";
         error.hidden = false;
-        choose.disabled = false;
-        mode.disabled = false;
+        lock(false);
       };
       reader.onload = () => {
         if (!active) return;
         const payload = { name: selected.name, content: reader.result.split(",", 2)[1],
           body_text_mode: mode.value };
+        if (profile) payload.ruleset = profile.id;
         selected = null;
         input.value = "";
         caption.textContent = "";

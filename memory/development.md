@@ -1,5 +1,18 @@
 # Current user decisions
 
+- **T027–T033 four economics profiles complete locally (2026-12-12).** The user
+  supplied four guides and asked for selectable profiles next to EOM: MMP
+  International Economics 2026, MMP International Business 2025, TPE
+  Macroeconomics 2025 and EPI Enterprise Economics 2021. This replaces the
+  earlier “one EOM profile” scope; EOM stays the default. The guides stay in the
+  ignored `metodychky_src/` and must never be committed, because parts of them
+  are not public. User decisions: read “1 пт” line spacing as single, treat the
+  203 x 288 mm paper as A4, do not check the line count, the 3-interval gap or
+  the drawing font. The original guide wins over the user's excerpts. The
+  profiles have been tested on synthetic documents only, not on student works.
+  Open user decision: the landing invites visitors to send a guide, but gives
+  no address. Commit and push to `001-mvp-checker` were requested; new Python
+  modules on Streamlit Cloud need a Reboot that only the user can do.
 - **T026 pricing fake-door test complete locally (2026-12-12).** The user set
   the prices (0, 29, 149 per semester, 20 per student per year), the dialog
   text, the event names and the hypothesis: at least 10% of landing visitors

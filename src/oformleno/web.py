@@ -9,7 +9,7 @@ from oformleno.engine import Report, RuleEngine
 from oformleno.fixer import FixError, fix_document_bytes
 from oformleno.loader import MAX_FILE_SIZE_BYTES, DocumentLoadError, load_document_bytes
 from oformleno.report_html import render_report_html
-from oformleno.ruleset import load_ruleset
+from oformleno.ruleset import DEFAULT_RULESET_ID, load_ruleset, selectable_rulesets
 
 _MAX_ENCODED_SIZE = 4 * ((MAX_FILE_SIZE_BYTES + 2) // 3)
 _PROCESSING_ERROR = "Не вдалося обробити документ. Оберіть файл і спробуйте ще раз."
@@ -38,14 +38,18 @@ def process_upload(payload: object) -> WebResult:
     the only returned data. An unchanged source is never kept as a download.
     """
     try:
-        if not isinstance(payload, dict) or set(payload) not in (
-            {"name", "content"},
-            {"name", "content", "body_text_mode"},
+        required = {"name", "content"}
+        if not isinstance(payload, dict) or not (
+            required <= set(payload) <= required | {"body_text_mode", "ruleset"}
         ):
             raise DocumentLoadError("Не вдалося прочитати завантаження. Оберіть файл ще раз.")
         body_text_mode = payload.pop("body_text_mode", "ordinary")
         if body_text_mode not in BODY_TEXT_MODES:
             raise DocumentLoadError("Невідомий режим основного тексту. Оберіть режим ще раз.")
+        ruleset_id = payload.pop("ruleset", DEFAULT_RULESET_ID)
+        # The browser may name only a listed profile, never another file.
+        if ruleset_id not in [profile.id for profile in selectable_rulesets()]:
+            raise DocumentLoadError("Невідома методичка. Оберіть її зі списку ще раз.")
         name, encoded = payload.pop("name"), payload.pop("content")
         if not isinstance(name, str) or not isinstance(encoded, str):
             raise DocumentLoadError("Не вдалося прочитати завантаження. Оберіть файл ще раз.")
@@ -58,11 +62,12 @@ def process_upload(payload: object) -> WebResult:
                 "Не вдалося прочитати завантаження. Оберіть файл ще раз."
             ) from None
         del encoded
-        ruleset = load_ruleset()
+        ruleset = load_ruleset(ruleset_id)
+        document_type = ruleset.applicability.document_types[0]
         document = load_document_bytes(content, filename=name)
         del name
         before = RuleEngine().check(
-            document, ruleset, document_type="laboratory_report", body_text_mode=body_text_mode
+            document, ruleset, document_type=document_type, body_text_mode=body_text_mode
         )
         del document
         if not before.summary.fixable:
@@ -72,7 +77,7 @@ def process_upload(payload: object) -> WebResult:
                 content,
                 ruleset,
                 filename="document.docx",
-                document_type="laboratory_report",
+                document_type=document_type,
                 body_text_mode=body_text_mode,
             )
         except FixError:
@@ -112,6 +117,28 @@ def clear_result(state: WebState) -> None:
     state.show_corrected = False
     state.error = None
     state.revision += 1
+
+
+def profile_options() -> list[dict]:
+    """Guides for the selector, the default one first; no document data."""
+    return [
+        {
+            "id": profile.id,
+            "institution": profile.applicability.institution,
+            "department": profile.applicability.department,
+            "work": " · ".join(
+                str(part)
+                for part in (
+                    profile.applicability.discipline,
+                    profile.applicability.work_type,
+                    profile.applicability.year,
+                )
+                if part
+            ),
+            "requirements": [rule.name for rule in profile.rules],
+        }
+        for profile in selectable_rulesets()
+    ]
 
 
 def view_data(state: WebState) -> dict:

@@ -1,13 +1,16 @@
 """Consume generated uploads, preserve source bytes, and retain only web results."""
 
 import base64
+from io import BytesIO
 
 import pytest
+from fixtures.make_profiles import P1, P2, make_profile
 
 import oformleno.web as web
 from oformleno.engine import Report
 from oformleno.fixer import FixError
 from oformleno.loader import MAX_FILE_SIZE_BYTES, DocumentLoadError, load_document_bytes
+from oformleno.ruleset import DEFAULT_RULESET_ID
 
 
 def payload(content, name="generated.docx"):
@@ -145,3 +148,29 @@ def test_incomplete_checks_remain_manual_in_web_view():
     view = web.view_data(web.WebState(result=web.WebResult(report)))
     assert "Перевірку не завершено" in view["report"]
     assert view["download"] is None and not view["can_reveal"]
+
+
+def test_selector_offers_five_guides_by_institution_department_and_work():
+    options = web.profile_options()
+    assert options[0]["id"] == DEFAULT_RULESET_ID
+    assert len({(item["institution"], item["department"], item["work"]) for item in options}) == 5
+    assert all(item["requirements"] for item in options)
+
+
+def test_chosen_guide_decides_the_result_and_the_copy():
+    stream = BytesIO()
+    make_profile(P1, demo=True).save(stream)
+    own = web.process_upload({**payload(stream.getvalue()), "ruleset": P1})
+    assert own.before.ruleset_id == P1 and own.after.summary.errors == 0
+    other = web.process_upload({**payload(own.corrected), "ruleset": P2})
+    assert other.before.ruleset_id == P2 and other.before.summary.errors > 0
+
+
+@pytest.mark.parametrize(
+    "value", ["lpnu-afm-kontrolna-2025", "../pyproject", "", None, ["private"]]
+)
+def test_only_listed_guides_are_accepted(eom_fixtures, value):
+    event = {**payload(eom_fixtures["good"].read_bytes()), "ruleset": value}
+    with pytest.raises(DocumentLoadError, match="Невідома методичка"):
+        web.process_upload(event)
+    assert event == {}

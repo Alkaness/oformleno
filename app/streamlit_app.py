@@ -5,6 +5,7 @@ from importlib.resources import files
 
 import streamlit as st
 
+from oformleno import web
 from oformleno.web import WebState, accept_upload, clear_result, reveal_copy, view_data
 
 st.set_page_config(page_title="Оформлено · Перевірка документа", layout="wide")
@@ -78,9 +79,12 @@ def _reset() -> None:
     clear_result(_state())
 
 
+# After a deploy, Streamlit Cloud can run this script with the older cached module.
+_PROFILES = getattr(web, "profile_options", list)()
+
 _INTERFACE(
     key="oformleno_interface",
-    data=view_data(_state()),
+    data={**view_data(_state()), "profiles": _PROFILES},
     on_upload_change=_upload,
     on_reveal_change=_reveal,
     on_reset_change=_reset,
