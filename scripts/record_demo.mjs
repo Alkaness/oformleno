@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 
 const fixture = path.resolve(process.argv[2] || 'tmp/t018/demo/Демо_10_помилок.docx');
 const output = path.resolve(process.argv[3] || 'tmp/t019');
-const target = 'http://127.0.0.1:8502/';
+const target = 'http://127.0.0.1:8502/?view=check';
 const video = path.join(output, 'Оформлено_демо_60с.mp4');
 if (fs.existsSync(video) || fs.existsSync(path.join(output, 'frames'))) {
   throw new Error('Use a new recording output folder.');

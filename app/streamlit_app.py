@@ -1,5 +1,6 @@
 """Local Oformleno demo. Run: streamlit run app/streamlit_app.py."""
 
+import base64
 from importlib.resources import files
 
 import streamlit as st
@@ -16,6 +17,33 @@ _INTERFACE = st.components.v2.component(
     js=_ASSETS.joinpath("interface.js").read_text(encoding="utf-8"),
     isolate_styles=False,
 )
+
+
+def _landing_css() -> str:
+    """Append the landing styles to the shared page rules, with fonts inlined."""
+    css = "".join(
+        _ASSETS.joinpath(name).read_text(encoding="utf-8")
+        for name in ("interface.css", "landing.css")
+    )
+    for font in _ASSETS.joinpath("fonts").iterdir():
+        data = base64.b64encode(font.read_bytes()).decode("ascii")
+        css = css.replace(f"fonts/{font.name}", f"data:font/woff2;base64,{data}")
+    return css
+
+
+def _open_checker() -> None:
+    st.query_params["view"] = "check"
+
+
+if st.query_params.get("view") != "check":
+    st.components.v2.component(
+        "oformleno_landing",
+        html=_ASSETS.joinpath("landing.html").read_text(encoding="utf-8"),
+        css=_landing_css(),
+        js=_ASSETS.joinpath("landing.js").read_text(encoding="utf-8"),
+        isolate_styles=False,
+    )(key="oformleno_landing", on_open_change=_open_checker)
+    st.stop()
 
 
 def _state() -> WebState:

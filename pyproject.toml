@@ -30,7 +30,7 @@ where = ["src"]
 "share/oformleno/rulesets" = ["rulesets/*.yaml"]
 
 [tool.setuptools.package-data]
-oformleno = ["web_assets/*.html", "web_assets/*.css", "web_assets/*.js"]
+oformleno = ["web_assets/*.html", "web_assets/*.css", "web_assets/*.js", "web_assets/fonts/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

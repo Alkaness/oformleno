@@ -1,5 +1,13 @@
 # Current user decisions
 
+- **T025 landing complete locally (2026-12-12).** The user asked to build the
+  landing 1:1 from Figma if the site had none; it had none. `/` now shows the
+  landing and `/?view=check` the checker. Cyrillic uses static Noto Sans 2.008
+  because the current Google Fonts build (2.015) is narrower and wraps lines
+  differently from Figma. Report cards are illustrations; the copy that invites
+  the reader to open a sample report has no target page yet, which is a user
+  decision. The user approved commit and push to `001-mvp-checker` on
+  2026-12-12, knowing that this branch also updates the public Streamlit app.
 - **T024 publication verified (2026-11-21).** Audited25 source/test/Markdown
   paths only; no student docs/private/tmp artifacts or scanned credential/email
   patterns. Mandatory hook passed document guard/Ruff/format/931pytest on

@@ -22,13 +22,28 @@ def event(app, kind, value):
     return app._run(states)
 
 
+def checker():
+    app = AppTest.from_file(str(APP))
+    app.query_params["view"] = "check"
+    return app.run()
+
+
 def view(app):
     assert not app.exception
     return json.loads(app.get("bidi_component")[0].proto.json)
 
 
-def test_initial_app_is_ukrainian_with_no_retained_uploads():
+def test_start_page_is_landing_whose_cta_opens_the_checker():
     app = AppTest.from_file(str(APP)).run()
+    assert not app.exception
+    assert "oformleno_result" not in app.session_state
+    event(app, "open", True)
+    assert app.query_params["view"] == "check"
+    assert view(app)["report"] is None
+
+
+def test_initial_app_is_ukrainian_with_no_retained_uploads():
+    app = checker()
     assert view(app)["report"] is None
     assert app.session_state.oformleno_result.result is None
     assert app.session_state.oformleno_interface.upload is None
@@ -45,7 +60,7 @@ def test_real_component_handles_ordinary_text_and_clears_upload(eom_fixtures, tm
     document.save(source)
     original = source.read_bytes()
     encoded = base64.b64encode(original).decode("ascii")
-    app = AppTest.from_file(str(APP)).run()
+    app = checker()
     event(
         app, "upload", {"name": "generated.docx", "content": encoded, "body_text_mode": "ordinary"}
     )
@@ -64,7 +79,7 @@ def test_real_component_handles_ordinary_text_and_clears_upload(eom_fixtures, tm
 
 
 def test_real_component_upload_reveal_download_bytes_and_reset(eom_fixtures):
-    app = AppTest.from_file(str(APP)).run()
+    app = checker()
     original = eom_fixtures["bad_r02"].read_bytes()
     encoded = base64.b64encode(original).decode("ascii")
     event(app, "upload", {"name": "PRIVATE_IDENTIFIER.docx", "content": encoded})
@@ -90,7 +105,7 @@ def test_real_component_upload_reveal_download_bytes_and_reset(eom_fixtures):
 
 
 def test_invalid_input_clears_stale_copy_and_does_not_expose_filename(eom_fixtures):
-    app = AppTest.from_file(str(APP)).run()
+    app = checker()
     event(
         app,
         "upload",
@@ -109,8 +124,8 @@ def test_invalid_input_clears_stale_copy_and_does_not_expose_filename(eom_fixtur
 
 
 def test_separate_apptest_sessions_are_isolated(eom_fixtures):
-    first = AppTest.from_file(str(APP)).run()
-    second = AppTest.from_file(str(APP)).run()
+    first = checker()
+    second = checker()
     event(
         first,
         "upload",
