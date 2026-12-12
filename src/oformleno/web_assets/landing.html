@@ -12,14 +12,14 @@
       <a class="s14" href="#landing-how">Як це працює</a>
       <a class="s14" href="#landing-pricing">Ціни</a>
     </nav>
-    <a class="cta" href="?view=check" target="_self">Перевірити документ</a>
+    <a class="cta" href="?view=check" target="_self" data-count="open-checker">Перевірити документ</a>
   </header>
   <main>
     <section class="hero wrap">
       <div class="stack g24">
         <h1 class="display">Перевірка .docx<br>для студентів</h1>
         <p class="s18">Оформлено знаходить помилки у форматуванні лабораторної роботи й показує вимогу методички поруч із кожною з них.</p>
-        <a class="cta" href="?view=check" target="_self">Перевірити документ</a>
+        <a class="cta" href="?view=check" target="_self" data-count="open-checker">Перевірити документ</a>
         <p class="s14 soft">.docx до 20 МБ · Оригінал не змінюється</p>
         <p class="s18 dim">Поля, шрифт, інтервал, заголовки, підписи й номери сторінок. Доступні автовиправлення зберігаються в новій копії. Решту звіт позначить для ручної перевірки.</p>
       </div>
@@ -99,19 +99,47 @@
       </div>
     </section>
     <section class="pricing wrap" id="landing-pricing" tabindex="-1">
-      <div class="stack g28">
-        <p class="s13 medium lime">ЦІНИ</p>
-        <h2 class="display">Ціни ще<br>не оголошено</h2>
-        <p class="s18">Умови опублікуємо тут після затвердження. А поки можна ознайомитися з перевіркою та її межами: які документи підтримуються, що виправляється автоматично і що потрібно перевірити самостійно.</p>
-        <p class="s18 dim">Оформлено перевіряє форматування за конкретною методичкою. Воно не оцінює зміст і не перевіряє плагіат. Відсутність автоматичних помилок не замінює ручний перелік вимог кафедри.</p>
-        <a class="cta" href="?view=check" target="_self">Перевірити документ</a>
+      <h2 class="display">Ціни</h2>
+      <div class="plans">
+        <div class="plan">
+          <h3 class="s22 display">Free</h3>
+          <p><span class="price display">0 грн</span></p>
+          <p class="soft">3 перевірки на місяць</p>
+          <a class="cta" href="?view=check" target="_self" data-count="start-free">Почати безкоштовно</a>
+        </div>
+        <div class="plan">
+          <h3 class="s22 display">Разова перевірка</h3>
+          <p><span class="price display">29 грн</span></p>
+          <p class="soft">Один документ</p>
+          <button class="cta" type="button" data-count="buy-29" aria-label="Купити: разова перевірка, 29 грн">Купити</button>
+        </div>
+        <div class="plan best">
+          <p class="badge s13 medium">Найвигідніше</p>
+          <h3 class="s22 display">Сесійний пропуск</h3>
+          <p><span class="price display">149 грн</span> за семестр</p>
+          <p class="soft">Необмежено перевірок</p>
+          <button class="cta" type="button" data-count="buy-149" aria-label="Купити: сесійний пропуск, 149 грн за семестр">Купити</button>
+        </div>
+        <div class="plan">
+          <h3 class="s22 display">Для кафедр</h3>
+          <p><span class="price display">20 грн</span> за студента на рік</p>
+          <p class="soft">Кабінет нормоконтролера і статистика помилок</p>
+          <button class="cta" type="button" data-count="lead-license" aria-label="Залишити заявку: для кафедр, 20 грн за студента на рік">Залишити заявку</button>
+        </div>
       </div>
-      <div class="faq stack g28">
-        <h2 class="display">Запитання про перевірку</h2>
-        <div><h3 class="medium">Які документи можна перевірити?</h3><p class="soft">Лабораторні роботи у форматі .docx до 20 МБ за профілем кафедри ЕОМ 2026 року.</p></div>
-        <div><h3 class="medium">Що виправляється автоматично?</h3><p class="soft">Відомі помилки формату сторінки, полів, основного тексту та структурних заголовків. Доступні виправлення перелічені у звіті.</p></div>
-        <div><h3 class="medium">Що залишиться перевірити вручну?</h3><p class="soft">Невизначене форматування та ручний перелік методички. Після виправлення звіт показує залишкові помилки й ручні пункти.</p></div>
-        <div><h3 class="medium">Чи зміниться оригінал?</h3><p class="soft">Ні. Виправлення зберігаються в новій копії. Завантажена для обробки копія видаляється після завершення.</p></div>
+      <p class="s14 soft">Ціни на старті продажів</p>
+      <div class="split">
+        <div class="stack g28">
+          <p class="s18 dim">Оформлено перевіряє форматування за конкретною методичкою. Воно не оцінює зміст і не перевіряє плагіат. Відсутність автоматичних помилок не замінює ручний перелік вимог кафедри.</p>
+          <a class="cta" href="?view=check" target="_self" data-count="open-checker">Перевірити документ</a>
+        </div>
+        <div class="faq stack g28">
+          <h2 class="display">Запитання про перевірку</h2>
+          <div><h3 class="medium">Які документи можна перевірити?</h3><p class="soft">Лабораторні роботи у форматі .docx до 20 МБ за профілем кафедри ЕОМ 2026 року.</p></div>
+          <div><h3 class="medium">Що виправляється автоматично?</h3><p class="soft">Відомі помилки формату сторінки, полів, основного тексту та структурних заголовків. Доступні виправлення перелічені у звіті.</p></div>
+          <div><h3 class="medium">Що залишиться перевірити вручну?</h3><p class="soft">Невизначене форматування та ручний перелік методички. Після виправлення звіт показує залишкові помилки й ручні пункти.</p></div>
+          <div><h3 class="medium">Чи зміниться оригінал?</h3><p class="soft">Ні. Виправлення зберігаються в новій копії. Завантажена для обробки копія видаляється після завершення.</p></div>
+        </div>
       </div>
     </section>
   </main>
@@ -120,8 +148,20 @@
       <p class="s13 medium lime">ПЕРЕВІРКА ОФОРМЛЕННЯ</p>
       <p class="close-title display">Оформлено</p>
       <p class="s18 dim">Завантажте лабораторну роботу, перегляньте звіт і збережіть виправлену копію. Підстава для кожної помилки та ручний перелік залишаються поруч. Перед здачею перегляньте пункти, які потребують вашого рішення. Перевірка працює з форматом .docx і профілем кафедри ЕОМ 2026 року. Оригінал залишається у вас, а виправлення можна порівняти з початковою версією.</p>
-      <a class="cta" href="?view=check" target="_self">Перевірити документ</a>
+      <a class="cta" href="?view=check" target="_self" data-count="open-checker">Перевірити документ</a>
     </div>
-    <div class="row bottom s14 dim"><span>Оформлено · 2026</span><span>Ціни ще не оголошено</span></div>
+    <div class="row bottom s14 dim"><span>Оформлено · 2026</span><span>Від 29 грн</span></div>
+    <p class="stats s14 dim">Ми рахуємо анонімну статистику переглядів і кліків без cookies</p>
   </footer>
+  <dialog closedby="any" aria-labelledby="landing-door-title" aria-describedby="landing-door-text">
+    <div class="stack g24">
+      <h2 class="display" id="landing-door-title">Оплата відкриється в лютому 2027.</h2>
+      <p class="s18 gray" id="landing-door-text">Зараз перевірка безкоштовна — спробуйте</p>
+      <div class="actions">
+        <a class="cta" href="?view=check" target="_self" data-count="open-checker">Перевірити документ</a>
+        <a class="cta lead" target="_blank" rel="noopener" hidden>Залишити пошту</a>
+      </div>
+    </div>
+    <form method="dialog"><button class="close" aria-label="Закрити">×</button></form>
+  </dialog>
 </div>

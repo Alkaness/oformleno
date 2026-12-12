@@ -107,7 +107,13 @@ Word (`Normal` або типовий стиль) вважаються основ
 | Branch | `001-mvp-checker` |
 | Main file path | `app/streamlit_app.py` |
 | Advanced settings → Python version | `3.12` |
-| Secrets | Не потрібні |
+| Secrets | Не обов'язкові: `GOATCOUNTER_CODE`, `LEAD_FORM_URL` |
+
+`GOATCOUNTER_CODE` — код сайту з адреси `https://КОД.goatcounter.com`. Він вмикає
+підрахунок переглядів лендингу й кліків по його кнопках без cookies; документи
+й дані перевірки туди не передаються. `LEAD_FORM_URL` — адреса Google Form для
+кнопки «Залишити пошту». Без цих значень лендинг не робить сторонніх запитів,
+а кнопка прихована.
 
 Кореневий `requirements.txt` встановлює пакет із поточного репозиторію
 в редагованому режимі (`-e .`), щоб оновлення коду й ресурсів працювали

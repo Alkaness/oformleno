@@ -1,5 +1,16 @@
 # Current user decisions
 
+- **T026 pricing fake-door test complete locally (2026-12-12).** The user set
+  the prices (0, 29, 149 per semester, 20 per student per year), the dialog
+  text, the event names and the hypothesis: at least 10% of landing visitors
+  click “Купити”. This replaces the earlier “Ціни ще не оголошено” decision for
+  the site; the Figma file still shows the old pricing block and has no mockup
+  of the plans or the dialog. No real payment is implemented, and the checker
+  does not enforce the plan limits. GoatCounter is the only permitted third
+  party and loads only when the `GOATCOUNTER_CODE` secret is set.
+  `LEAD_FORM_URL` shows “Залишити пошту”. Ask the user for the form URL and the
+  field id before adding a plan prefill. The user requested commit and push to
+  `001-mvp-checker`, which also updates the public Streamlit app.
 - **T025 landing complete locally (2026-12-12).** The user asked to build the
   landing 1:1 from Figma if the site had none; it had none. `/` now shows the
   landing and `/?view=check` the checker. Cyrillic uses static Noto Sans 2.008

@@ -31,6 +31,18 @@ def _landing_css() -> str:
     return css
 
 
+def _landing_data() -> dict[str, str]:
+    """Return the optional integrations; without secrets the landing contacts no other site."""
+    secrets = st.secrets if st.secrets.load_if_toml_exists() else {}
+    data = {}
+    if code := secrets.get("GOATCOUNTER_CODE"):
+        data["counter_script"] = "https://gc.zgo.at/count.js"
+        data["counter_url"] = f"https://{code}.goatcounter.com/count"
+    if form := secrets.get("LEAD_FORM_URL"):
+        data["lead_form"] = form
+    return data
+
+
 def _open_checker() -> None:
     st.query_params["view"] = "check"
 
@@ -42,7 +54,7 @@ if st.query_params.get("view") != "check":
         css=_landing_css(),
         js=_ASSETS.joinpath("landing.js").read_text(encoding="utf-8"),
         isolate_styles=False,
-    )(key="oformleno_landing", on_open_change=_open_checker)
+    )(key="oformleno_landing", data=_landing_data(), on_open_change=_open_checker)
     st.stop()
 
 

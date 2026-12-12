@@ -2,6 +2,7 @@
 
 import base64
 import json
+import re
 from pathlib import Path
 
 from docx import Document
@@ -40,6 +41,51 @@ def test_start_page_is_landing_whose_cta_opens_the_checker():
     event(app, "open", True)
     assert app.query_params["view"] == "check"
     assert view(app)["report"] is None
+
+
+def landing(**secrets):
+    app = AppTest.from_file(str(APP))
+    app.secrets = {"UNRELATED": "1", **secrets}
+    app.run()
+    assert not app.exception
+    return app.get("bidi_component")[0].proto
+
+
+def test_landing_shows_four_plans_and_buy_buttons_lead_to_no_payment():
+    html = landing().html_content
+    plans = re.findall(r"<h3[^>]*>([^<]+)</h3>\s*<p><span[^>]*>([^<]+)</span>([^<]*)</p>", html)
+    assert plans == [
+        ("Free", "0 грн", ""),
+        ("Разова перевірка", "29 грн", ""),
+        ("Сесійний пропуск", "149 грн", " за семестр"),
+        ("Для кафедр", "20 грн", " за студента на рік"),
+    ]
+    assert "не оголошено" not in html
+    doors = re.findall(r'<button class="cta" type="button" data-count="(.+?)"[^>]*>(.+?)<', html)
+    assert doors == [
+        ("buy-29", "Купити"),
+        ("buy-149", "Купити"),
+        ("lead-license", "Залишити заявку"),
+    ]
+    assert html.count("Купити</") == 2
+    assert set(re.findall(r'(?:href|action)="([^"]*)"', html)) == {
+        "?view=check",
+        "#landing-how",
+        "#landing-pricing",
+    }
+
+
+def test_landing_contacts_goatcounter_only_with_a_code():
+    plain = landing()
+    assert json.loads(plain.json) == {}
+    for text in (plain.html_content, plain.css_content, plain.js_content):
+        assert "gc.zgo.at" not in text and "goatcounter.com" not in text and "https://" not in text
+    form = "https://docs.google.com/forms/d/e/example/viewform"
+    assert json.loads(landing(GOATCOUNTER_CODE="example", LEAD_FORM_URL=form).json) == {
+        "counter_script": "https://gc.zgo.at/count.js",
+        "counter_url": "https://example.goatcounter.com/count",
+        "lead_form": form,
+    }
 
 
 def test_initial_app_is_ukrainian_with_no_retained_uploads():
