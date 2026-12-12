@@ -274,6 +274,8 @@ def _inspect(analysis, expected):
                 continue
             # Instructions establish an ASCII numeric result. Cached values are
             # not evidence of the current page or its script selection.
+            if not {"font", "size_pt"} & set(expected):
+                continue
             slots = model.font_slots(run, text="0")
             if not slots.resolved:
                 reasons.add(slots.reason)
@@ -282,12 +284,15 @@ def _inspect(analysis, expected):
                 font = model.effective_font(run, slot)
                 if not font.resolved:
                     reasons.add(font.reason)
-                elif font.value.strip().casefold() != expected["font"].strip().casefold():
+                elif (
+                    "font" in expected
+                    and font.value.strip().casefold() != expected["font"].strip().casefold()
+                ):
                     fonts.add(font.value)
             size = model.effective_font_size(run, complex_script=slots.value == ("cs",))
             if not size.resolved:
                 reasons.add(size.reason)
-            elif size.value != expected["size_pt"]:
+            elif "size_pt" in expected and size.value != expected["size_pt"]:
                 sizes.add(size.value)
     if fonts:
         actual["font"], target["font"] = sorted(fonts), expected["font"]
@@ -305,17 +310,20 @@ class PageNumbersChecker:
     def check(self, document, rule, ruleset):
         expected = rule.params
         if (
-            set(expected) != {"style", "position", "first_page_header", "font", "size_pt"}
+            not {"position", "first_page_header"}
+            <= set(expected)
+            <= {"style", "position", "first_page_header", "font", "size_pt"}
             or expected.get("position") != "top-right"
             or expected.get("first_page_header") != "absent"
             or any(
-                not isinstance(expected.get(name), str) or not expected[name].strip()
+                not isinstance(expected[name], str) or not expected[name].strip()
                 for name in ("style", "font")
+                if name in expected
             )
-            or isinstance(expected.get("size_pt"), bool)
-            or not isinstance(expected.get("size_pt"), (int, float))
-            or not math.isfinite(expected["size_pt"])
-            or expected["size_pt"] <= 0
+            or isinstance(size := expected.get("size_pt", 1), bool)
+            or not isinstance(size, (int, float))
+            or not math.isfinite(size)
+            or size <= 0
         ):
             yield manual(rule, None, "Параметри номера сторінки не підтримуються.")
             return

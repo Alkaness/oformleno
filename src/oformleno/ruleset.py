@@ -4,6 +4,7 @@ import json
 import re
 import sysconfig
 from datetime import date
+from functools import cache
 from os import PathLike
 from pathlib import Path
 from typing import Annotated, Literal, Self
@@ -22,7 +23,14 @@ from pydantic import (
 )
 
 DEFAULT_RULESET_ID = "lpnu-eom-styles-2026"
-DocumentType = Literal["laboratory_report", "qualification_thesis", "other_printed_work"]
+DocumentType = Literal[
+    "laboratory_report",
+    "qualification_thesis",
+    "other_printed_work",
+    "control_work",
+    "calculation_work",
+    "course_project",
+]
 Severity = Literal["error", "warning", "manual"]
 
 
@@ -43,22 +51,30 @@ class Source(ConfigModel):
     id: NonBlank
     file: NonBlank | None = None
     sha256: Annotated[str, Field(pattern=r"^[a-fA-F0-9]{64}$")] | None = None
-    kind: Literal["user_selected_example"] | None = None
+    kind: Literal["user_selected_example", "user_decision"] | None = None
     description: NonBlank | None = None
     decision_date: date | None = None
 
     @model_validator(mode="after")
     def validate_origin(self) -> Self:
-        if self.kind == "user_selected_example":
+        if self.kind is not None:
             if not self.description or self.file is not None or self.sha256 is not None:
-                raise ValueError("Для зразка потрібен опис без персональної назви файлу.")
+                raise ValueError(
+                    "Для зразка або рішення потрібен опис без персональної назви файлу."
+                )
         elif self.file is None or self.sha256 is None:
             raise ValueError("Для методички потрібні назва файлу й контрольна сума.")
         return self
 
 
 class Applicability(ConfigModel):
+    """Profile key: institution, department, discipline or work type, year."""
+
+    institution: NonBlank | None = None
     department: NonBlank
+    discipline: NonBlank | None = None
+    work_type: NonBlank | None = None
+    year: Annotated[int, Field(strict=True, ge=2000, le=2100)] | None = None
     document_types: tuple[DocumentType, ...] = Field(min_length=1)
     note: NonBlank | None = None
 
@@ -112,6 +128,7 @@ class Ruleset(ConfigModel):
     applicability: Applicability | None = None
     tolerance_mm: Annotated[float, Field(strict=True, ge=0)] = 0.5
     structural_headings: tuple[NonBlank, ...] = ()
+    numbered_headings: tuple[NonBlank, ...] = ()
     rules: tuple[RuleConfig, ...] = Field(min_length=1)
     manual_checks: tuple[ManualCheckConfig, ...] = ()
 
@@ -157,12 +174,16 @@ class _SafeUniqueLoader(yaml.SafeLoader):
         return result
 
 
-def _bundled_path(identifier: str) -> Path:
-    checkout = Path(__file__).resolve().parents[2] / "rulesets" / (identifier + ".yaml")
-    installed = (
-        Path(sysconfig.get_path("data")) / "share/oformleno/rulesets" / (identifier + ".yaml")
+def _bundled_directories() -> tuple[Path, Path]:
+    return (
+        Path(__file__).resolve().parents[2] / "rulesets",
+        Path(sysconfig.get_path("data")) / "share/oformleno/rulesets",
     )
-    for path in (checkout, installed):
+
+
+def _bundled_path(identifier: str) -> Path:
+    for directory in _bundled_directories():
+        path = directory / (identifier + ".yaml")
         if path.is_file():
             return path
     raise RulesetLoadError(
@@ -189,3 +210,26 @@ def load_ruleset(source: str | PathLike[str] = DEFAULT_RULESET_ID) -> Ruleset:
     if identifier is not None and ruleset.id != identifier:
         raise RulesetLoadError("Ідентифікатор набору правил не відповідає його файлу.")
     return ruleset
+
+
+@cache
+def selectable_rulesets() -> tuple[Ruleset, ...]:
+    """Reviewed bundled profiles with a complete key, the default one first."""
+    identifiers = {
+        path.stem for directory in _bundled_directories() for path in directory.glob("*.yaml")
+    }
+    profiles = [load_ruleset(identifier) for identifier in sorted(identifiers)]
+    return tuple(
+        sorted(
+            (
+                profile
+                for profile in profiles
+                if profile.status == "reviewed"
+                and (key := profile.applicability) is not None
+                and key.institution
+                and key.work_type
+                and key.year
+            ),
+            key=lambda profile: profile.id != DEFAULT_RULESET_ID,
+        )
+    )

@@ -34,3 +34,6 @@ tmp/
 # Local design checks and exports; source mockups live in Figma
 .taste-skill/
 figma-assets/
+
+# Методички кафедр: частини немає у відкритому доступі
+/metodychky_src/

@@ -7,16 +7,22 @@ from pydantic import JsonValue
 
 from oformleno.check_options import BODY_TEXT_MODE_LABELS
 from oformleno.engine import Finding, Location, Report
+from oformleno.ruleset import DEFAULT_RULESET_ID
 
 _DOCUMENT_TYPES = {
     "laboratory_report": "Лабораторна робота",
     "qualification_thesis": "Кваліфікаційна робота",
     "other_printed_work": "Інша друкована робота",
+    "control_work": "Контрольна (індивідуальна) робота",
+    "calculation_work": "Розрахунково-графічна (наукова) робота",
+    "course_project": "Курсовий проєкт",
 }
 _SOURCES = {
     "styles": "Стилі кафедри ЕОМ",
     "guide": "Методичні вказівки кафедри ЕОМ",
     "user_reference": "Зразок, обраний користувачем",
+    "methodics": "Методичні вказівки",
+    "decision": "Рішення щодо профілю",
 }
 _LABELS = {
     "width_mm": "Ширина, мм",
@@ -69,6 +75,20 @@ _LABELS = {
     "header_distance_mm": "Відстань верхнього колонтитула, мм",
     "footer_distance_mm": "Відстань нижнього колонтитула, мм",
     "measurement": "Відлік відстані",
+    "title_align": "Вирівнювання назви",
+    "single_without_label": "Одну таблицю не нумерувати",
+    "trailing_period": "Крапка в кінці заголовка",
+    "underline": "Підкреслення",
+    "number_period": "Крапка після номера",
+    "indented": "Абзацний відступ",
+    "first_line_mm": "Абзацний відступ, мм",
+    "from_heading": "Від заголовка",
+    "until_heading": "До заголовка",
+    "source_label": "Рядок джерела",
+    "forbidden_domains": "Заборонені джерела",
+    "list_heading": "Заголовок списку",
+    "wording": "Слова над продовженням",
+    "explanation_colon": "Двокрапка після «де»",
 }
 _NUMBER_FORMATS = {
     "arabic": "арабські числа",
@@ -76,13 +96,15 @@ _NUMBER_FORMATS = {
     "ROMAN": "римські числа",
     "ALPHABETIC": "літерна нумерація",
 }
+_ALIGNMENTS = {
+    "left": "ліворуч",
+    "right": "праворуч",
+    "center": "по центру",
+    "justify": "по ширині",
+}
 _ENUMS = {
-    "align": {
-        "left": "ліворуч",
-        "right": "праворуч",
-        "center": "по центру",
-        "justify": "по ширині",
-    },
+    "align": _ALIGNMENTS,
+    "title_align": _ALIGNMENTS,
     "position": {
         "above": "над об’єктом",
         "below": "під об’єктом",
@@ -90,7 +112,10 @@ _ENUMS = {
         "top-right": "у верхньому колонтитулі праворуч",
     },
     "role": {"body": "основний текст"},
-    "layout": {"combined_number_and_title": "номер і назва в одному підписі"},
+    "layout": {
+        "combined_number_and_title": "номер і назва в одному підписі",
+        "title_below_number": "назва окремим рядком під номером",
+    },
     "method": {"automatic_fields": "автоматичні поля Word", "literal": "номер, набраний текстом"},
     "format": {"chapter.ordinal": "номер розділу.порядковий номер"},
     "number_format": _NUMBER_FORMATS,
@@ -358,6 +383,7 @@ def render_report_html(report: Report) -> str:
         for item in report.findings
         if item.severity == "manual" and item.rule_id not in _CHECKLIST_IDS
     ]
+    guide = "ЕОМ" if report.ruleset_id == DEFAULT_RULESET_ID else "методички"
     body = '<header class="brand"><div class="wrap">Оформлено</div></header>'
     body += '<main id="report" class="wrap" tabindex="-1"><div class="headline">'
     body += "<h1>Звіт про оформлення</h1>"
@@ -402,7 +428,7 @@ def render_report_html(report: Report) -> str:
         body += '<div class="manual-content">'
         body += "<p>Ручні висновки не зараховуються як знайдені помилки й не виправляються "
         body += "автоматично.</p>"
-        body += f"<p>Пункти переліку ЕОМ: {len(checklist)}. "
+        body += f"<p>Пункти переліку {guide}: {len(checklist)}. "
         body += f"Інші ручні висновки: {len(uncertainties)}.</p>"
         body += _groups(checklist, manual=True) + _groups(uncertainties, manual=True)
         body += "</div></details>"

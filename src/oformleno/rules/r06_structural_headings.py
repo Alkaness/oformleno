@@ -33,19 +33,24 @@ def _value(parent, tag):
 
 def _parameters(rule, ruleset):
     values = rule.params
-    if set(values) != {"style", "uppercase", "align", "bold", "font", "size_pt", "line_spacing"}:
+    # A guide without its own Word style states only what it requires.
+    if "style" not in values and values and set(values) <= {"uppercase", "align"}:
+        required = set(values)
+    else:
+        required = {"style", "uppercase", "align", "bold", "font", "size_pt", "line_spacing"}
+    if set(values) != required:
         raise ValueError("Параметри правила заголовків неповні або непідтримувані.")
     if not ruleset.structural_headings:
         raise ValueError("Перелік назв структурних частин не задано.")
-    for name in ("style", "font"):
+    for name in required & {"style", "font"}:
         if not isinstance(values[name], str) or not values[name].strip():
             raise ValueError("Потрібні непорожні назви стилю й шрифту заголовка.")
-    for name in ("uppercase", "bold"):
+    for name in required & {"uppercase", "bold"}:
         if not isinstance(values[name], bool):
             raise ValueError("Великі літери й напівжирний мають бути логічними параметрами.")
-    if not isinstance(values["align"], str) or values["align"] not in _ALIGNMENTS:
+    if "align" in required and values["align"] not in tuple(_ALIGNMENTS):
         raise ValueError("Вирівнювання заголовка не підтримується.")
-    for name in ("size_pt", "line_spacing"):
+    for name in required & {"size_pt", "line_spacing"}:
         value = values[name]
         if (
             isinstance(value, bool)
@@ -94,7 +99,7 @@ def _role(model, paragraph, rule, ruleset, *, named=True):
             aliases = other.params.get("body_styles", [])
             if other.id in {"R03", "R04", "R05"} and isinstance(aliases, list):
                 excluded.update(_key(name) for name in aliases if isinstance(name, str))
-        recognized = {_key(rule.params["style"])}
+        recognized = {_key(rule.params["style"])} if "style" in rule.params else set()
         for name in names:
             if name in excluded or re.fullmatch(r"toc [1-9]", name):
                 return "Назва структурної частини має суперечливу роль стилю."
@@ -109,7 +114,26 @@ def _role(model, paragraph, rule, ruleset, *, named=True):
         return str(error)
 
 
+def _numbered(model, paragraph, text, ruleset):
+    """Return whether the text starts a chapter, and whether prose could do the same."""
+    text = text.strip()
+    if not ruleset.numbered_headings or re.search(r"[\t.…]\s*\d+$", text):
+        return False, False  # A typed contents entry ends with its page number.
+    for label in ruleset.numbered_headings:
+        if match := re.match(re.escape(label) + r"\s+[\dIVXІХ]", text, re.IGNORECASE):
+            return True, not match.group().isupper()
+    chain = model.paragraph_style_chain(paragraph)
+    level_one = chain.resolved and any(
+        _key(node.get(qn("w:val"), "")) == "heading 1"
+        for style in chain.value
+        for node in style.findall(qn("w:name"))
+    )
+    return level_one and re.match(r"\d{1,2}\.?\s+\D", text) is not None, False
+
+
 def _has_structural_style(model, paragraph, rule):
+    if "style" not in rule.params:
+        return False
     chain = model.paragraph_style_chain(paragraph)
     if not chain.resolved:
         return False
@@ -129,14 +153,17 @@ def heading_paragraphs(model, rule, ruleset):
         if not text.strip() and paragraph._p not in field_uncertainties:
             continue
         named = _key(text) in titles
-        if not named and not _has_structural_style(model, paragraph, rule):
+        chapter, prose = (False, False) if named else _numbered(model, paragraph, text, ruleset)
+        if not named and not chapter and not _has_structural_style(model, paragraph, rule):
             continue
+        reason = _role(model, paragraph, rule, ruleset, named=named or chapter)
+        if reason and prose:
+            continue  # "Розділ 1 присвячено…" is an ordinary sentence.
         yield TextParagraph(
             paragraph,
             Location(paragraph=index, excerpt=text[:50] or None),
             tuple(run for run in runs if run.text),
-            _role(model, paragraph, rule, ruleset, named=named)
-            or field_uncertainties.get(paragraph._p),
+            reason or field_uncertainties.get(paragraph._p),
         )
 
 
@@ -144,13 +171,17 @@ def _inspect(model, item, expected):
     wrong, targets, reasons, plans = {}, {}, set(), []
     capable = True
     alignment = model.effective_alignment(item.paragraph)
-    if not alignment.resolved:
+    if "align" not in expected:
+        pass
+    elif not alignment.resolved:
         reasons.add(alignment.reason)
     elif alignment.value != expected["align"]:
         wrong["align"], targets["align"] = alignment.value, expected["align"]
         plans.append(("align", item.paragraph, expected["align"]))
     spacing = model.effective_line_spacing(item.paragraph)
-    if not spacing.resolved:
+    if "line_spacing" not in expected:
+        pass
+    elif not spacing.resolved:
         reasons.add(spacing.reason)
     elif spacing.value.kind != "multiple" or spacing.value.value != expected["line_spacing"]:
         wrong["line_spacing"] = {"kind": spacing.value.kind, "value": spacing.value.value}
@@ -161,39 +192,42 @@ def _inspect(model, item, expected):
             plans.append(("spacing", item.paragraph, expected["line_spacing"]))
     fonts, sizes = set(), set()
     for run in item.runs:
-        slots = model.font_slots(run)
-        if not slots.resolved:
-            reasons.add(slots.reason)
-        else:
-            bad_slots = []
-            for slot in slots.value:
-                font = model.effective_font(run, slot)
-                if not font.resolved:
-                    reasons.add(font.reason)
-                elif font.value.strip().casefold() != expected["font"].strip().casefold():
-                    fonts.add(font.value)
-                    bad_slots.append(slot)
-            if bad_slots:
-                plans.append(("font", run, bad_slots))
-        size = model.effective_font_size(run)
-        if not size.resolved:
-            reasons.add(size.reason)
-        elif size.value != expected["size_pt"]:
-            sizes.add(size.value)
-            can_fix = representable(expected["size_pt"], 2) and slots.resolved
-            capable &= can_fix
-            if can_fix:
-                plans.append(("size", run, slots.value == ("cs",)))
-        bold = model.effective_bold(run)
-        if not bold.resolved:
-            reasons.add(bold.reason)
-        elif bold.value != expected["bold"]:
-            wrong["bold"], targets["bold"] = bold.value, expected["bold"]
-            capable &= slots.resolved
-            if slots.resolved:
-                plans.append(("bold", run, slots.value == ("cs",)))
+        if "font" in expected:
+            slots = model.font_slots(run)
+            if not slots.resolved:
+                reasons.add(slots.reason)
+            else:
+                bad_slots = []
+                for slot in slots.value:
+                    font = model.effective_font(run, slot)
+                    if not font.resolved:
+                        reasons.add(font.reason)
+                    elif font.value.strip().casefold() != expected["font"].strip().casefold():
+                        fonts.add(font.value)
+                        bad_slots.append(slot)
+                if bad_slots:
+                    plans.append(("font", run, bad_slots))
+            size = model.effective_font_size(run)
+            if not size.resolved:
+                reasons.add(size.reason)
+            elif size.value != expected["size_pt"]:
+                sizes.add(size.value)
+                can_fix = representable(expected["size_pt"], 2) and slots.resolved
+                capable &= can_fix
+                if can_fix:
+                    plans.append(("size", run, slots.value == ("cs",)))
+            bold = model.effective_bold(run)
+            if not bold.resolved:
+                reasons.add(bold.reason)
+            elif bold.value != expected["bold"]:
+                wrong["bold"], targets["bold"] = bold.value, expected["bold"]
+                capable &= slots.resolved
+                if slots.resolved:
+                    plans.append(("bold", run, slots.value == ("cs",)))
         if not any(character.lower() != character.upper() for character in run.text):
             continue
+        if "uppercase" not in expected or ("style" not in expected and run.text.isupper()):
+            continue  # Typed capitals satisfy a guide that prescribes no Word style.
         caps, small = model.effective_caps(run), model.effective_small_caps(run)
         if not caps.resolved or not small.resolved:
             reasons.update(value.reason for value in (caps, small) if not value.resolved)

@@ -13,6 +13,13 @@ def default_checkers():
     from oformleno.rules.r08_figure_captions import FigureCaptionsChecker
     from oformleno.rules.r09_table_captions import TableCaptionsChecker
     from oformleno.rules.r10_page_numbers import PageNumbersChecker
+    from oformleno.rules.r11_subheadings import SubheadingsChecker
+    from oformleno.rules.r12_first_line_indent import FirstLineIndentChecker
+    from oformleno.rules.r13_source_lines import SourceLinesChecker
+    from oformleno.rules.r14_forbidden_sources import ForbiddenSourcesChecker
+    from oformleno.rules.r15_table_continuation import TableContinuationChecker
+    from oformleno.rules.r16_formulas import FormulasChecker
+    from oformleno.rules.r17_appendices import AppendicesChecker
 
     return {
         "R01": PageSizeChecker(),
@@ -25,4 +32,11 @@ def default_checkers():
         "R08": FigureCaptionsChecker(),
         "R09": TableCaptionsChecker(),
         "R10": PageNumbersChecker(),
+        "R11": SubheadingsChecker(),
+        "R12": FirstLineIndentChecker(),
+        "R13": SourceLinesChecker(),
+        "R14": ForbiddenSourcesChecker(),
+        "R15": TableContinuationChecker(),
+        "R16": FormulasChecker(),
+        "R17": AppendicesChecker(),
     }

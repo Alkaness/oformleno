@@ -48,6 +48,8 @@ _REVISIONS = {
     for name in ("ins", "del", "moveFrom", "moveTo", "rPrChange", "pPrChange", "sectPrChange")
 }
 
+_INDENTS = ("left", "start", "firstLine", "hanging")
+
 
 @dataclass(frozen=True)
 class Resolution[T]:
@@ -585,6 +587,41 @@ class DocumentModel:
                 flag = _one(layer.element, "w:keepNext")
                 if flag is not None:
                     return Resolution(_on_off(flag.get(qn("w:val"))), layer.source)
+            return Resolution(False, "ooxml_default")
+        except _Unresolved as error:
+            return Resolution(reason=str(error))
+
+    def effective_indents(self, paragraph: Paragraph) -> Resolution[tuple[float, float]]:
+        """Left and first-line indents in millimetres; a hanging indent is negative."""
+        left = first = None
+        try:
+            for layer in self._paragraph_layers(paragraph):
+                indent = _one(layer.element, "w:ind")
+                if _one(layer.element, "w:pPrChange") is not None:
+                    raise _Unresolved("Невирішені зміни відступу потребують ручної перевірки.")
+                if indent is None:
+                    continue
+                if any(name.endswith("Chars") for name in indent.attrib):
+                    raise _Unresolved("Відступ у символах потребує ручної перевірки.")
+                values = {name: indent.get(qn("w:" + name)) for name in _INDENTS}
+                if left is None and (value := values["left"] or values["start"]) is not None:
+                    left = int(value)
+                if first is None and values["hanging"] is not None:
+                    first = -int(values["hanging"])
+                elif first is None and values["firstLine"] is not None:
+                    first = int(values["firstLine"])
+            return Resolution(tuple(round((x or 0) * 25.4 / 1440, 2) for x in (left, first)))
+        except ValueError:
+            return Resolution(reason="Відступ абзацу не визначено. Перевірте його вручну.")
+        except _Unresolved as error:
+            return Resolution(reason=str(error))
+
+    def effective_underline(self, run: Run) -> Resolution[bool]:
+        try:
+            for layer in self._run_layers(run):
+                underline = _one(layer.element, "w:u")
+                if underline is not None:
+                    return Resolution(underline.get(qn("w:val"), "none") != "none", layer.source)
             return Resolution(False, "ooxml_default")
         except _Unresolved as error:
             return Resolution(reason=str(error))

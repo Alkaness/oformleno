@@ -143,9 +143,9 @@ def _start_state(model, item, blocks, positions, boundaries):
 class NewPageChecker:
     def check(self, document, rule, ruleset):
         if (
-            set(rule.params) != {"style", "start_on_new_page"}
-            or not isinstance(rule.params.get("style"), str)
-            or not rule.params["style"].strip()
+            set(rule.params) - {"style"} != {"start_on_new_page"}
+            or not isinstance(rule.params.get("style", "-"), str)
+            or not rule.params.get("style", "-").strip()
             or rule.params.get("start_on_new_page") is not True
             or not ruleset.structural_headings
         ):

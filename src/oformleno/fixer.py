@@ -1,4 +1,4 @@
-"""Fix reliable R01–R06 findings in a new DOCX, then reopen and recheck it."""
+"""Fix reliable R01–R06 and R12 findings in a new DOCX, then reopen and recheck it."""
 
 import os
 import tempfile
@@ -20,7 +20,7 @@ from oformleno.model import DocumentModel
 from oformleno.rules import default_checkers
 from oformleno.ruleset import DocumentType, Ruleset
 
-_FIX_RULES = frozenset({"R01", "R02", "R03", "R04", "R05", "R06"})
+_FIX_RULES = frozenset({"R01", "R02", "R03", "R04", "R05", "R06", "R12"})
 
 
 class FixError(ValueError):
@@ -35,7 +35,7 @@ class FixResult:
     applied_rules: tuple[str, ...]
 
 
-def _content_signature(element, heading_paths=()):
+def _content_signature(element, heading_paths=(), *, indents=False):
     """Retain all content/structure and every property outside permitted fix fields."""
     root = deepcopy(element)
     # R06 adds permission for these flags only at positively identified targets.
@@ -75,6 +75,8 @@ def _content_signature(element, heading_paths=()):
         "w:szCs": ("w:val",),
         "w:spacing": ("w:line", "w:lineRule"),
     }
+    if indents:
+        permitted["w:ind"] = ("w:firstLine", "w:hanging")
     for tag, attributes in permitted.items():
         for node in list(root.iter(qn(tag))):
             for attribute in attributes:
@@ -127,7 +129,8 @@ def fix_document_bytes(
             }
         )
     )
-    signature = _content_signature(document.element, heading_paths)
+    indents = any(rule.id == "R12" and rule.autofix for rule in ruleset.rules)
+    signature = _content_signature(document.element, heading_paths, indents=indents)
     applied = []
     try:
         for rule in ruleset.rules:
@@ -142,7 +145,7 @@ def fix_document_bytes(
                     DocumentModel(document, body_text_mode=body_text_mode), rule, ruleset
                 ):
                     applied.append(rule.id)
-        if _content_signature(document.element, heading_paths) != signature:
+        if _content_signature(document.element, heading_paths, indents=indents) != signature:
             raise FixError("Вміст документа не пройшов перевірку збереження; копію не видано.")
         corrected = (
             _replace_main_part(content, str(document.part.partname).lstrip("/"), document.part.blob)
@@ -152,7 +155,7 @@ def fix_document_bytes(
         # Output may grow beyond the upload-size limit; this internally generated
         # package is reopened directly, without treating it as another upload.
         reopened = Document(BytesIO(corrected))
-        if _content_signature(reopened.element, heading_paths) != signature:
+        if _content_signature(reopened.element, heading_paths, indents=indents) != signature:
             raise FixError("Вміст виправленої копії не пройшов перевірку збереження.")
         after = engine.check(
             reopened, ruleset, document_type=document_type, body_text_mode=body_text_mode
