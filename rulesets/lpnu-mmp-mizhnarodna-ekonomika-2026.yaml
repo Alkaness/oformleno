@@ -1,0 +1,199 @@
+id: lpnu-mmp-mizhnarodna-ekonomika-2026
+title: "Індивідуальні (контрольні) завдання з «Міжнародної економіки», кафедра ММП, НУ «Львівська політехніка» (2026)"
+status: reviewed
+source: "Методичні вказівки до виконання індивідуальних (контрольних) завдань з дисципліни «Міжнародна економіка», Львів, 2026"
+source_review: specs/001-mvp-checker/profiles-source-review.md
+sources:
+  - id: methodics
+    file: "Методичка_ІР_2026.pdf"
+    sha256: a73ad5ef8292959f1868f1b24523d514d1125616629c68c9f4b4bfb555c4319d
+  - id: decision
+    kind: user_decision
+    description: "«Міжрядковий інтервал 1 пт» у методичці прочитано як одинарний: інтервал в 1 пт зробив би текст нечитабельним."
+    decision_date: "2026-12-12"
+applicability:
+  institution: "НУ «Львівська політехніка»"
+  department: "Менеджменту і міжнародного підприємництва (ММП)"
+  discipline: "Міжнародна економіка"
+  work_type: "Індивідуальне (контрольне) завдання"
+  year: 2026
+  document_types: [control_work]
+# Технічний допуск MVP; це не цитата і не окрема вимога методички.
+tolerance_mm: 0.5
+
+# Перелік визначає розпізнавання ролі, а не обов'язкову наявність усіх частин.
+structural_headings:
+  - ЗМІСТ
+  - ПЕРЕЛІК УМОВНИХ ПОЗНАЧЕНЬ
+  - ВСТУП
+  - ВИСНОВКИ
+  - СПИСОК ВИКОРИСТАНИХ ДЖЕРЕЛ
+  - СПИСОК ВИКОРИСТАНОЇ ЛІТЕРАТУРИ
+  - ДОДАТКИ
+numbered_headings:
+  - РОЗДІЛ
+
+rules:
+  - id: R01
+    name: Формат сторінки
+    params: {width_mm: 210, height_mm: 297}
+    severity: error
+    autofix: true
+    source_id: methodics
+    source_location: "с. 5, п. 2.1"
+    quote: "стандартних аркушів формату “А4” (297x210 мм)"
+
+  - id: R02
+    name: Поля
+    params: {left_mm: 20, top_mm: 20, bottom_mm: 20, right_mm: 10}
+    severity: error
+    autofix: true
+    source_id: methodics
+    source_location: "с. 5, п. 2.1"
+    quote: "ліворуч, знизу та зверху - 20 мм; • праворуч - 10 мм."
+
+  - id: R03
+    name: Шрифт основного тексту
+    params: {role: body, font: Times New Roman}
+    severity: error
+    autofix: true
+    source_id: methodics
+    source_location: "с. 5, п. 2.1"
+    quote: "кегль 12 пт, Times New Roman"
+
+  - id: R04
+    name: Розмір шрифту основного тексту
+    params: {role: body, size_pt: 12}
+    severity: error
+    autofix: true
+    source_id: methodics
+    source_location: "с. 5, п. 2.1"
+    quote: "кегль 12 пт, Times New Roman"
+
+  - id: R05
+    name: Міжрядковий інтервал основного тексту
+    params: {role: body, line_spacing: 1}
+    severity: error
+    autofix: true
+    source_id: methodics
+    source_location: "с. 5, п. 2.1"
+    quote: "міжрядковий інтервал 1 пт"
+    parameter_sources: {line_spacing: decision}
+
+  - id: R06
+    name: Заголовки структурних частин
+    params: {uppercase: true, align: center}
+    severity: error
+    autofix: true
+    source_id: methodics
+    source_location: "с. 5, п. 2.1"
+    quote: "Заголовки структурних частин роботи “ЗМІСТ”, “ПЕРЕЛІК УМОВНИХ ПОЗНАЧЕНЬ“ (якщо такий є), “ВСТУП”, “РОЗДІЛ”, “ВИСНОВКИ”, “СПИСОК ВИКОРИСТАНИХ ДЖЕРЕЛ”, “ДОДАТКИ” (якщо такі є) друкують великими літерами симетрично до тексту."
+
+  - id: R07
+    name: Початок структурної частини
+    params: {start_on_new_page: true}
+    severity: error
+    autofix: false
+    source_id: methodics
+    source_location: "с. 5, п. 2.1"
+    quote: "Кожну структурну частину треба починати з нової сторінки."
+
+  - id: R08
+    name: Підписи рисунків
+    params: {label: "Рис.", position: below}
+    severity: error
+    autofix: false
+    source_id: methodics
+    source_location: "с. 6, п. 2.3"
+    quote: "Номер рисунка, його назва і пояснювальні підписи розміщуються послідовно під рисунком."
+    supporting_quote: "”Рис.1.2.” (другий рисунок першого розділу), а далі йде назва рисунка."
+
+  - id: R09
+    name: Підписи таблиць
+    params: {label: Таблиця, position: above, align: right, title_align: center, single_without_label: true}
+    severity: error
+    autofix: false
+    source_id: methodics
+    source_location: "с. 6, п. 2.4"
+    quote: "У правому верхньому куті пишеться слово “Таблиця” із зазначенням її номера."
+    supporting_quote: "Якщо у роботі тільки одна таблиця, то її не нумерують і слово “Таблиця” не пишуть. Під словом “Таблиця” розміщується заголовок таблиці симетрично до форми таблиці."
+
+  - id: R10
+    name: Номер сторінки
+    params: {position: top-right, first_page_header: absent}
+    severity: error
+    autofix: false
+    source_id: methodics
+    source_location: "с. 5, п. 2.2"
+    quote: "Номер аркуша без рамки записують арабськими цифрами у верхньому правому куті аркуша."
+    supporting_quote: "Титульний аркуш не нумерують, але цей аркуш враховують у наскрізній нумерації."
+    manual_when: "Аркуші зі стандартною рамкою нумерують у штампі внизу праворуч (с. 6); такі роботи перевірте вручну."
+
+  - id: R11
+    name: Заголовки підрозділів
+    params: {uppercase: false, trailing_period: false, indented: true}
+    severity: error
+    autofix: false
+    source_id: methodics
+    source_location: "с. 5, п. 2.1"
+    quote: "Заголовки підрозділів друкуються маленькими літерами (крім першої великої) з абзацного відступу. Крапка у кінці заголовка не ставиться."
+
+  - id: R15
+    name: Продовження таблиці
+    params: {wording: "Продовження табл."}
+    severity: error
+    autofix: false
+    source_id: methodics
+    source_location: "с. 7, п. 2.4"
+    quote: "над нею розмістити слова “Продовження табл.” із зазначенням її номера, наприклад “Продовження табл.1.2”."
+
+manual_checks:
+  - id: M01
+    name: Сторінки без номера
+    source_id: methodics
+    source_location: "с. 6, п. 2.2"
+    quote: "Аркуші, на яких починається відповідний розділ (складова) індивідуального завдання, не нумерують, але ці аркуші враховують у наскрізній нумерації."
+    manual_reason: "Перші сторінки розділів видно лише після компонування документа у Word."
+
+  - id: M02
+    name: Посилання на рисунки й таблиці
+    source_id: methodics
+    source_location: "с. 6, пп. 2.3, 2.4"
+    quote: "Подальші посилання на рисунки виконуються разом із скороченим словом “дивись”, наприклад “(див.рис.1.2)”."
+    manual_reason: "Перевірте, що перше посилання має вигляд «(рис.1.2)» або «(табл.1.2)», а рисунок чи таблиця стоїть після нього."
+
+  - id: M03
+    name: Посилання на джерела
+    source_id: methodics
+    source_location: "с. 7, п. 2.5"
+    quote: "Посилання у тексті роботи на джерела слід зазначати порядковим номером за переліком їх у списку літератури, виділивши двома квадратними дужками"
+    manual_reason: "Зіставте номери в дужках зі списком літератури вручну."
+
+  - id: M04
+    name: Порядок джерел
+    source_id: methodics
+    source_location: "с. 7, п. 2.6"
+    quote: "До цього списку включаються усі використані джерела, які розташовуються за алфавітом або у порядку посилань на них у тексті."
+    manual_reason: "Методичка дозволяє два порядки; перевірте, що обраний порядок витримано."
+
+  - id: M05
+    name: Кількість і давність джерел
+    source_id: methodics
+    source_location: "с. 10–11, розділ 3"
+    quote: "Список використаної літератури (не менше 5 джерел)."
+    supporting_quote: "Загальна кількість опрацьованих літературних джерел повинна перевищувати 15"
+    manual_reason: "Методичка суперечлива: у переліку складових — не менше 5 джерел, далі — понад 15, з них щонайменше 3 найновіші. Уточніть кількість у викладача."
+
+  - id: M06
+    name: Анотація двома мовами
+    source_id: methodics
+    source_location: "с. 10, розділ 3"
+    quote: "У роботі наводиться дві анотації, ідентичних за змістом."
+    manual_reason: "Для завдання №1 перевірте наявність двох однакових за змістом анотацій: українською та іноземною мовою."
+
+  - id: M07
+    name: Обсяг роботи
+    source_id: methodics
+    source_location: "с. 18"
+    quote: "Орієнтовний обсяг роботи – 10-12 сторінок."
+    manual_reason: "Кількість сторінок визначає Word після компонування; обсяг у методичці орієнтовний."
