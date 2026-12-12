@@ -1,0 +1,172 @@
+id: lpnu-tpe-makroekonomika-2025
+title: "Розрахунково-графічна (наукова) робота з «Макроекономіки», кафедра ТПЕ, НУ «Львівська політехніка» (2025)"
+status: reviewed
+source: "Макроекономіка. Методичні вказівки до виконання розрахунково-графічної (наукової) роботи, Львів, 2025"
+source_review: specs/001-mvp-checker/profiles-source-review.md
+sources:
+  - id: methodics
+    file: "000_Метод_вказівки_2025_Вступ_та_завд.pdf"
+    sha256: 3a0b2b4fe73e052d3e47bdebe361b8243ec54a25ccfb566a9a0c851980c3eaf2
+applicability:
+  institution: "НУ «Львівська політехніка»"
+  department: "Теоретичної та прикладної економіки (ТПЕ)"
+  discipline: "Макроекономіка"
+  work_type: "Розрахунково-графічна (наукова) робота"
+  year: 2025
+  document_types: [calculation_work]
+# Технічний допуск MVP; це не цитата і не окрема вимога методички.
+tolerance_mm: 0.5
+
+# Перелік визначає розпізнавання ролі, а не обов'язкову наявність усіх частин.
+structural_headings:
+  - ЗМІСТ
+  - ВСТУП
+  - ВИСНОВКИ
+  - СПИСОК ВИКОРИСТАНИХ ДЖЕРЕЛ
+  - ДОДАТКИ
+
+rules:
+  - id: R01
+    name: Формат сторінки
+    params: {width_mm: 210, height_mm: 297}
+    severity: error
+    autofix: true
+    source_id: methodics
+    source_location: "с. 6"
+    quote: "Текст роботи має розміщуватися на аркуші А4."
+
+  - id: R02
+    name: Поля
+    params: {left_mm: 20, top_mm: 20, bottom_mm: 20, right_mm: 20}
+    severity: error
+    autofix: true
+    source_id: methodics
+    source_location: "с. 6"
+    quote: "поля з усіх сторін по 2 см."
+
+  - id: R03
+    name: Шрифт основного тексту
+    params: {role: body, font: Times New Roman}
+    severity: error
+    autofix: true
+    source_id: methodics
+    source_location: "с. 6"
+    quote: "Шрифт – Times New Roman."
+
+  - id: R04
+    name: Розмір шрифту основного тексту
+    params: {role: body, size_pt: 12}
+    severity: error
+    autofix: true
+    source_id: methodics
+    source_location: "с. 6"
+    quote: "Розмір шрифту – 12"
+
+  - id: R05
+    name: Міжрядковий інтервал основного тексту
+    params: {role: body, line_spacing: 1.5}
+    severity: error
+    autofix: true
+    source_id: methodics
+    source_location: "с. 6"
+    quote: "Міжрядковий інтервал – 1,5"
+
+  - id: R08
+    name: Підписи рисунків
+    params: {label: "Рис.", position: below}
+    severity: error
+    autofix: false
+    source_id: methodics
+    source_location: "с. 8"
+    quote: "під ілюстрацією пишуть слово «Рис.» і проставляють номер, наприклад: Рис. 1."
+    manual_when: "Текст показує номер «Рис. 1», а зразок у Додатку Г — «Рис. 1.1.»; приймаємо обидва."
+
+  - id: R09
+    name: Підписи таблиць
+    params: {label: Таблиця, position: above}
+    severity: error
+    autofix: false
+    source_id: methodics
+    source_location: "с. 8"
+    quote: "зліва над заголовком пишуть слово «Таблиця» та її порядковий номер, нижче – назву таблиці."
+
+  - id: R10
+    name: Номер сторінки
+    params: {position: top-right, first_page_header: absent}
+    severity: error
+    autofix: false
+    source_id: methodics
+    source_location: "с. 8"
+    quote: "номер сторінки проставляють арабськими цифрами у правому верхньому кутку, проте на титульному аркуші (перша сторінка роботи) номер сторінки не ставлять."
+
+  - id: R12
+    name: Абзацний відступ основного тексту
+    params: {role: body, first_line_mm: 10, from_heading: ВСТУП, until_heading: СПИСОК ВИКОРИСТАНИХ ДЖЕРЕЛ}
+    severity: error
+    autofix: true
+    source_id: methodics
+    source_location: "с. 6"
+    quote: "Абзацний відступ – 1 см."
+
+  - id: R13
+    name: Джерело під рисунком і таблицею
+    params: {source_label: Джерело}
+    severity: error
+    autofix: false
+    source_id: methodics
+    source_location: "с. 8"
+    quote: "Під таблицею обов’язково вказується джерело"
+    supporting_quote: "Під рисунком обов’язково вказується джерело"
+
+  - id: R14
+    name: Вікіпедія у списку джерел
+    params: {forbidden_domains: [wikipedia.org], list_heading: СПИСОК ВИКОРИСТАНИХ ДЖЕРЕЛ}
+    severity: error
+    autofix: false
+    source_id: methodics
+    source_location: "с. 8"
+    quote: "Не використовувати як джерела літератури: - Інформацію з Вікіпедії;"
+
+manual_checks:
+  - id: M01
+    name: Бік напису «Таблиця»
+    source_id: methodics
+    source_location: "с. 8 і 13, Додаток В"
+    quote: "зліва над заголовком пишуть слово «Таблиця» та її порядковий номер"
+    manual_reason: "Текст вимагає «зліва», а зразок у Додатку В показує «Таблиця 1» праворуч. Уточніть бік у викладача."
+
+  - id: M02
+    name: Обсяг вступу й висновків
+    source_id: methodics
+    source_location: "с. 6"
+    quote: "Вступ (обсягом до 2-х сторінок)"
+    supporting_quote: "Висновки (обсягом до 2- сторінок);"
+    manual_reason: "Кількість сторінок визначає Word після компонування."
+
+  - id: M03
+    name: Посилання на джерела
+    source_id: methodics
+    source_location: "с. 8"
+    quote: "Посилання на джерела потрібно здійснювати у квадратних дужках із зазначенням сторінок. Наприклад: [4, с. 54]."
+    manual_reason: "Зіставте посилання зі списком джерел вручну."
+
+  - id: M04
+    name: Оформлення та порядок джерел
+    source_id: methodics
+    source_location: "с. 8"
+    quote: "Рекомендується оформляти літературу згідно ДСТУ 8302:2015"
+    manual_reason: "Перевірте бібліографічні записи й порядок: за появою в тексті або за алфавітом."
+
+  - id: M05
+    name: Надійність джерел
+    source_id: methodics
+    source_location: "с. 8"
+    quote: "Інформацію з інших публікацій чи самостійних робіт студентів"
+    manual_reason: "Програма знаходить лише посилання на Вікіпедію; інші ненадійні джерела перевірте самі."
+
+  - id: M06
+    name: Розмір файлу для ВНС
+    source_id: methodics
+    source_location: "с. 8"
+    quote: "У ВНС завантажуються файли не більше 5 мб."
+    manual_reason: "Подивіться розмір готового файлу: якщо .docx більший, методичка радить зберегти роботу у форматі .pdf."
