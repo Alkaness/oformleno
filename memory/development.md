@@ -12,7 +12,10 @@
   profiles have been tested on synthetic documents only, not on student works.
   Open user decision: the landing invites visitors to send a guide, but gives
   no address. Commit and push to `001-mvp-checker` were requested; new Python
-  modules on Streamlit Cloud need a Reboot that only the user can do.
+  modules on Streamlit Cloud need a Reboot that only the user can do. Commit
+  41c2a1d broke uploads on the public site: the cached older model rejected the
+  new key fields in the EOM YAML. The key now stays in `ruleset.py`. Before a
+  push, run the previous Python with every new asset and ruleset.
 - **T026 pricing fake-door test complete locally (2026-12-12).** The user set
   the prices (0, 29, 149 per semester, 20 per student per year), the dialog
   text, the event names and the hypothesis: at least 10% of landing visitors

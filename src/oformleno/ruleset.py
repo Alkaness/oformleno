@@ -212,13 +212,29 @@ def load_ruleset(source: str | PathLike[str] = DEFAULT_RULESET_ID) -> Ruleset:
     return ruleset
 
 
+# shortcut: after a deploy, Streamlit Cloud reads the new default YAML with the cached older
+# model, which rejects unknown fields. Move this key to the YAML when that model is gone.
+_DEFAULT_KEY = {
+    "institution": "НУ «Львівська політехніка»",
+    "work_type": "Лабораторна робота",
+    "year": 2026,
+}
+
+
+def _with_default_key(profile: Ruleset) -> Ruleset:
+    if profile.id != DEFAULT_RULESET_ID or profile.applicability is None:
+        return profile
+    key = profile.applicability.model_copy(update=_DEFAULT_KEY)
+    return profile.model_copy(update={"applicability": key})
+
+
 @cache
 def selectable_rulesets() -> tuple[Ruleset, ...]:
     """Reviewed bundled profiles with a complete key, the default one first."""
     identifiers = {
         path.stem for directory in _bundled_directories() for path in directory.glob("*.yaml")
     }
-    profiles = [load_ruleset(identifier) for identifier in sorted(identifiers)]
+    profiles = [_with_default_key(load_ruleset(name)) for name in sorted(identifiers)]
     return tuple(
         sorted(
             (
