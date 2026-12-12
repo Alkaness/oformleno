@@ -10,8 +10,10 @@
   203 x 288 mm paper as A4, do not check the line count, the 3-interval gap or
   the drawing font. The original guide wins over the user's excerpts. The
   profiles have been tested on synthetic documents only, not on student works.
-  Open user decision: the landing invites visitors to send a guide, but gives
-  no address. Commit and push to `001-mvp-checker` were requested. Commit 41c2a1d
+  Guides and department requests go to the Telegram link that the user set on
+  2026-12-12; `LEAD_FORM_URL` stays unset for now, and the user has set
+  `GOATCOUNTER_CODE` in Streamlit Cloud. Commit and push to `001-mvp-checker`
+  were requested. Commit 41c2a1d
   broke uploads on the public site: the running older model rejected new key
   fields in the EOM YAML. Commit 3da9948 fixed that, but on-demand imports then
   mixed new rules with the older model. The app now re-imports the package when

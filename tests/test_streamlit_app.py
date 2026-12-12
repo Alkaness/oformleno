@@ -13,6 +13,7 @@ from streamlit.proto.WidgetStates_pb2 import WidgetStates
 from streamlit.testing.v1 import AppTest
 
 APP = Path(__file__).resolve().parents[1] / "app" / "streamlit_app.py"
+TELEGRAM = "https://t.me/obiqur"
 
 
 def event(app, kind, value):
@@ -73,14 +74,18 @@ def test_landing_shows_four_plans_and_buy_buttons_lead_to_no_payment():
         "?view=check",
         "#landing-how",
         "#landing-pricing",
+        TELEGRAM,
     }
+    # The dialog is shared; the script shows this link only for the department licence.
+    assert f'telegram" href="{TELEGRAM}" target="_blank" rel="noopener" hidden>' in html
 
 
 def test_landing_contacts_goatcounter_only_with_a_code():
     plain = landing()
     assert json.loads(plain.json) == {}
     for text in (plain.html_content, plain.css_content, plain.js_content):
-        assert "gc.zgo.at" not in text and "goatcounter.com" not in text and "https://" not in text
+        assert "gc.zgo.at" not in text and "goatcounter.com" not in text
+        assert "https://" not in text.replace(f'href="{TELEGRAM}"', "")
     form = "https://docs.google.com/forms/d/e/example/viewform"
     assert json.loads(landing(GOATCOUNTER_CODE="example", LEAD_FORM_URL=form).json) == {
         "counter_script": "https://gc.zgo.at/count.js",
@@ -98,7 +103,8 @@ def test_landing_lists_every_guide_that_the_checker_offers():
         year = profile["work"].rsplit(" · ", 1)[1]
         discipline = profile["work"].split(" · ")[0] if profile["work"].count(" · ") == 2 else ""
         assert any(item.endswith(year) and discipline in item for item in items)
-    assert "Немає вашої методички? Надішліть її нам, і ми додамо" in html
+    text = re.sub(r"<[^>]+>", "", html)
+    assert "Немає вашої методички? Напишіть мені в Telegram, і ми її додамо" in text
 
 
 def test_modules_loaded_before_a_deploy_are_replaced(monkeypatch):

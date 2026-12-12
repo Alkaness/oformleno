@@ -37,10 +37,12 @@ export default function ({ parentElement, data, setTriggerValue }) {
     const name = target.dataset.count;
     if (name) count(name, target.getAttribute("aria-label") ?? target.textContent);
     if (target.tagName === "BUTTON") {
-      if (name) dialog.showModal();
+      if (!name) return;
+      root.querySelector(".telegram").hidden = name !== "lead-license";
+      dialog.showModal();
       return;
     }
-    if (target === lead || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (target.target === "_blank" || event.ctrlKey || event.metaKey || event.shiftKey) return;
     event.preventDefault();
     if (!target.hash) {
       setTriggerValue("open", true);
