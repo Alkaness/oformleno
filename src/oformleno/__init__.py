@@ -4,12 +4,14 @@ from pathlib import Path
 
 
 def _stamp() -> dict[str, int]:
-    return {str(path): path.stat().st_mtime_ns for path in Path(__file__).parent.rglob("*.py")}
+    package = Path(__file__).parent
+    paths = (*package.rglob("*.py"), *package.parents[1].glob("rulesets/*.yaml"))
+    return {str(path): path.stat().st_mtime_ns for path in paths}
 
 
 _LOADED = _stamp()
 
 
 def is_current() -> bool:
-    """False when the sources on disk changed after this package was imported."""
+    """False when the sources or guides on disk changed after this package was imported."""
     return _stamp() == _LOADED

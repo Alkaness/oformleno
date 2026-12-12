@@ -1,4 +1,4 @@
-"""Edges of the rules that only the economics profiles use: what must not be reported."""
+"""Edges of the rules that the EOM profile does not use: what must not be reported."""
 
 from io import BytesIO
 
@@ -9,7 +9,7 @@ from docx.opc.constants import RELATIONSHIP_TYPE
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Mm
-from fixtures.make_profiles import P1, P3, P4, PROSE, formula, paragraph, picture, table
+from fixtures.make_profiles import P1, P3, P4, P5, P6, PROSE, formula, paragraph, picture, table
 
 from oformleno.engine import RuleEngine
 from oformleno.ruleset import load_ruleset
@@ -87,6 +87,20 @@ def test_the_only_table_has_no_number_in_one_guide_and_has_it_in_another():
 
     assert errors(document, P1, "R09") == [{"label": "Таблиця 1.1"}]
     assert errors(document, P4, "R09") == []
+
+
+@pytest.mark.parametrize(
+    ("caption", "wrong_for"),
+    (("Рис. 1. 2. Умовна схема", P6), ("Рисунок 2.1 – Умовна схема", P5)),
+)
+def test_figure_captions_written_like_the_example_in_each_guide(caption, wrong_for):
+    document = Document()
+    picture(document)
+    paragraph(document, caption)
+    paragraph(document, PROSE)
+
+    for identifier in (P5, P6):
+        assert len(errors(document, identifier, "R08")) == (identifier == wrong_for)
 
 
 # R11: headings.

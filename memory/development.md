@@ -1,5 +1,15 @@
 # Current user decisions
 
+- **T035–T037 AFM and ZI profiles (2026-12-12).** The user supplied seven more
+  guides and chose three new profiles: AFM Financial Literacy control work, ZI
+  Information Security Audit coursework, and one shared profile for laboratory
+  works 1–4 of that discipline. Laboratory work 5 is left out because its guide
+  sets no formatting. The user also chose commit and push to `001-mvp-checker`,
+  which updates the public site. Requirements that existing rules cannot check
+  reliably are manual checks; no rule code was added. The upgrade rehearsal found
+  that a deploy with only new YAML files kept the old guide list, so
+  `is_current()` now watches `rulesets/*.yaml` too. Tested on synthetic documents
+  only, not on student works.
 - **T027–T033 four economics profiles complete locally (2026-12-12).** The user
   supplied four guides and asked for selectable profiles next to EOM: MMP
   International Economics 2026, MMP International Business 2025, TPE

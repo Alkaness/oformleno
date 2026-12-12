@@ -1,4 +1,4 @@
-"""Every economics profile on saved synthetic works: demo, autofix and cross-checks."""
+"""Every guide except EOM on saved synthetic works: demo, autofix and cross-checks."""
 
 from collections import Counter
 from io import BytesIO
@@ -6,7 +6,7 @@ from io import BytesIO
 import pytest
 from docx import Document
 from docx.shared import Pt
-from fixtures.make_profiles import DEMO, P1, P2, P3, P4, PROFILES, RESIDUAL, make_profile
+from fixtures.make_profiles import DEMO, P1, P2, P7, PROFILES, RESIDUAL, make_profile
 
 from oformleno.engine import RuleEngine
 from oformleno.fixer import fix_document_bytes
@@ -45,7 +45,7 @@ def violations(report):
     return Counter(item.rule_id for item in report.findings if item.severity != "manual")
 
 
-def test_five_profiles_are_selectable_by_a_complete_key_with_eom_first():
+def test_profiles_are_selectable_by_a_complete_key_with_eom_first():
     profiles = selectable_rulesets()
 
     assert profiles[0].id == DEFAULT_RULESET_ID
@@ -54,7 +54,7 @@ def test_five_profiles_are_selectable_by_a_complete_key_with_eom_first():
         (key.institution, key.department, key.discipline, key.work_type, key.year)
         for key in (profile.applicability for profile in profiles)
     ]
-    assert len(set(keys)) == 5
+    assert len(set(keys)) == 8
     same_department = [key for key in keys if key[1].startswith("ММП")]
     assert len(same_department) == 2  # One department, two guides.
 
@@ -81,7 +81,7 @@ def test_demo_mistakes_are_all_found_and_autofix_leaves_none(identifier):
     fixed = fix(content, identifier)
 
     assert violations(fixed.before) == DEMO[identifier]
-    assert 5 <= sum(DEMO[identifier].values()) <= 10
+    assert 4 <= sum(DEMO[identifier].values()) <= 10
     assert fixed.before.summary.fixable == sum(DEMO[identifier].values())
     assert violations(check(fixed.document_bytes, identifier)) == {}
     assert content == original
@@ -89,7 +89,7 @@ def test_demo_mistakes_are_all_found_and_autofix_leaves_none(identifier):
     assert [p.text for p in before.paragraphs] == [p.text for p in after.paragraphs]
 
 
-@pytest.mark.parametrize("identifier", (P1, P3, P4))
+@pytest.mark.parametrize("identifier", [name for name in PROFILES if RESIDUAL[name]])
 def test_mistakes_without_autofix_are_found_and_kept(identifier):
     fixed = fix(saved(make_profile(identifier, demo=True, residual=True)), identifier)
 
@@ -112,3 +112,10 @@ def test_recommended_margins_are_a_warning_not_an_error():
     report = check(saved(document), P2)
 
     assert report.summary.errors == 0 and report.summary.warnings == 1
+
+
+def test_requirements_missing_from_the_laboratory_guides_are_not_invented():
+    document = make_profile(P7, residual=True)
+    document.sections[0].left_margin = Pt(10)
+
+    assert violations(check(saved(document), P7)) == {}

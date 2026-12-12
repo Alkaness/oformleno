@@ -1,4 +1,4 @@
-"""Generate synthetic works for the four economics profiles, without student text.
+"""Generate synthetic works for every guide except EOM, without student text.
 
 `make_profile(id)` follows the guide. `demo=True` adds only mistakes that autofix
 can repair; `RESIDUAL` lists the mistakes a person must repair.
@@ -16,7 +16,10 @@ P1 = "lpnu-mmp-mizhnarodna-ekonomika-2026"
 P2 = "lpnu-mmp-mizhnarodne-pidpryiemnytstvo-2025"
 P3 = "lpnu-tpe-makroekonomika-2025"
 P4 = "lpnu-epi-ekonomika-pidpryiemstva-2021"
-PROFILES = (P1, P2, P3, P4)
+P5 = "lpnu-afm-finansova-hramotnist-2026"
+P6 = "lpnu-zi-audyt-kursova-robota-2026"
+P7 = "lpnu-zi-audyt-laboratorni-2026"
+PROFILES = (P1, P2, P3, P4, P5, P6, P7)
 
 PROSE = "Згенерований абзац основного тексту описує умовні показники без реальних даних."
 # Errors and warnings in the demo, all repaired by autofix: P2 only recommends margins.
@@ -25,12 +28,18 @@ DEMO = {
     P2: {"R01": 1, "R02": 2, "R03": 1, "R04": 1, "R05": 1},
     P3: {"R01": 1, "R02": 2, "R03": 1, "R04": 1, "R05": 1, "R12": 1},
     P4: {"R01": 1, "R02": 2, "R03": 1, "R04": 1, "R05": 1, "R06": 1},
+    P5: {"R01": 1, "R02": 1, "R03": 1, "R04": 1, "R05": 1, "R06": 2},
+    P6: {"R01": 1, "R02": 1, "R03": 1, "R04": 1, "R05": 1, "R12": 1},
+    P7: {"R01": 1, "R03": 1, "R04": 1, "R05": 1},
 }
 RESIDUAL = {
     P1: {"R07": 1, "R08": 1, "R09": 1, "R10": 1, "R11": 1, "R15": 1},
     P2: {},
     P3: {"R08": 1, "R09": 1, "R10": 1, "R13": 2, "R14": 1},
     P4: {"R08": 1, "R09": 1, "R10": 1, "R11": 1, "R15": 1, "R16": 2, "R17": 1},
+    P5: {"R07": 1, "R08": 1, "R09": 1, "R10": 1, "R11": 1, "R15": 1},
+    P6: {"R07": 1, "R08": 1, "R15": 1},
+    P7: {},
 }
 
 
@@ -95,8 +104,8 @@ def make_profile(identifier, *, demo=False, residual=False):
 
     section = document.sections[0]
     section.page_width, section.page_height = Mm(190 if demo else 210), Mm(297)
-    for edge in ("left", "top", "bottom", "right"):
-        setattr(section, edge + "_margin", Mm(params["R02"][edge + "_mm"]))
+    for name, value in params.get("R02", {}).items():
+        setattr(section, name.removesuffix("_mm") + "_margin", Mm(value))
     if demo:
         section.left_margin, section.right_margin = Mm(30), Mm(15)
     if "R10" in params:
@@ -112,12 +121,11 @@ def make_profile(identifier, *, demo=False, residual=False):
         return paragraph(document, text, style="Heading 1", new_page=new_page)
 
     def prose(text=PROSE):
-        return paragraph(document, text, align=ALIGN.JUSTIFY, indent=10)
+        indent = params.get("R12", {}).get("first_line_mm", 10)
+        return paragraph(document, text, align=ALIGN.JUSTIFY, indent=indent)
 
     structural("ЗМІСТ")
     structural("Вступ" if demo and "R06" in params else "ВСТУП")
-    if demo and "align" in params.get("R06", {}):
-        structural("ПЕРЕЛІК УМОВНИХ ПОЗНАЧЕНЬ").alignment = ALIGN.LEFT
     wrong = prose()
     if demo:
         wrong.runs[0].font.name = "Calibri"
@@ -125,14 +133,19 @@ def make_profile(identifier, *, demo=False, residual=False):
         wrong.paragraph_format.line_spacing = 1.15
         if "R12" in params:
             wrong.paragraph_format.first_line_indent = Mm(0)
-    structural("РОЗДІЛ 1. УМОВНА ЧАСТИНА", new_page=not (residual and "R07" in params))
+    main = "ОСНОВНА ЧАСТИНА"
+    if main not in ruleset.structural_headings:
+        main = "РОЗДІЛ 1. УМОВНА ЧАСТИНА"
+    structural(main, new_page=not (residual and "R07" in params))
     subheading = "1.1 Умовний підрозділ." if residual else "1.1. Умовний підрозділ"
     paragraph(document, subheading, style="Heading 2", indent=10)
     prose()
 
     source = None if "R13" not in params or residual else "Джерело: розраховано за [1, с. 5]."
     picture(document)
-    label = "Рисунок" if residual else "Рис."
+    label = params.get("R08", {}).get("label", "Рис.")
+    if residual:
+        label = "Рис." if label == "Рисунок" else "Рисунок"
     paragraph(document, f"{label} 1.1. Умовна схема", align=ALIGN.CENTER, style="Caption")
     if source:
         paragraph(document, source)
@@ -157,11 +170,14 @@ def make_profile(identifier, *, demo=False, residual=False):
         paragraph(document, "де: x — умовна змінна" if residual else "де x — умовна змінна")
     structural("ВИСНОВКИ")
     prose()
-    structural(next(name for name in ruleset.structural_headings if name.startswith("СПИСОК")))
+    sources = [name for name in ruleset.structural_headings if name.startswith("СПИСОК")]
+    structural(sources[0] if sources else "СПИСОК ВИКОРИСТАНИХ ДЖЕРЕЛ")
     entry = "Умовне джерело. URL: https://example.org"
     if residual and "R14" in params:
         entry = "Умовна стаття. URL: https://uk.wikipedia.org/wiki/Example"
     paragraph(document, entry)
+    if demo and "align" in params.get("R06", {}):
+        structural("ДОДАТКИ").alignment = ALIGN.LEFT
     if "R17" in params:
         paragraph(document, "Додаток А", align=None if residual else right, new_page=not residual)
         paragraph(document, "Умовні вихідні дані", align=ALIGN.CENTER)

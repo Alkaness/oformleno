@@ -3,6 +3,8 @@
 import base64
 import json
 import re
+import runpy
+import shutil
 import sys
 from pathlib import Path
 
@@ -98,7 +100,7 @@ def test_landing_lists_every_guide_that_the_checker_offers():
     html = landing().html_content
     items = re.findall(r"<li>(Кафедра [^<]+)</li>", html)
     profiles = view(checker())["profiles"]
-    assert len(items) == len(profiles) == 5
+    assert len(items) == len(profiles) == 8
     for profile in profiles:
         year = profile["work"].rsplit(" · ", 1)[1]
         discipline = profile["work"].split(" · ")[0] if profile["work"].count(" · ") == 2 else ""
@@ -113,13 +115,25 @@ def test_modules_loaded_before_a_deploy_are_replaced(monkeypatch):
     monkeypatch.delattr("oformleno.is_current")
     monkeypatch.delattr("oformleno.web.profile_options")
     try:
-        assert len(view(checker())["profiles"]) == 5
+        assert len(view(checker())["profiles"]) == 8
         assert sys.modules["oformleno.web"] is not loaded["oformleno.web"]
     finally:
         # Other tests hold classes of the first import.
         for name in [name for name in sys.modules if name.startswith("oformleno")]:
             del sys.modules[name]
         sys.modules.update(loaded)
+
+
+def test_a_new_guide_alone_makes_the_running_package_outdated(tmp_path):
+    package = tmp_path / "src/oformleno/__init__.py"
+    package.parent.mkdir(parents=True)
+    (tmp_path / "rulesets").mkdir()
+    shutil.copy(sys.modules["oformleno"].__file__, package)
+    running = runpy.run_path(str(package))
+
+    assert running["is_current"]()
+    (tmp_path / "rulesets/new-guide.yaml").touch()
+    assert not running["is_current"]()
 
 
 def test_initial_app_is_ukrainian_with_no_retained_uploads():

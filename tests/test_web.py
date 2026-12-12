@@ -150,10 +150,10 @@ def test_incomplete_checks_remain_manual_in_web_view():
     assert view["download"] is None and not view["can_reveal"]
 
 
-def test_selector_offers_five_guides_by_institution_department_and_work():
+def test_selector_offers_every_guide_by_institution_department_and_work():
     options = web.profile_options()
     assert options[0]["id"] == DEFAULT_RULESET_ID
-    assert len({(item["institution"], item["department"], item["work"]) for item in options}) == 5
+    assert len({(item["institution"], item["department"], item["work"]) for item in options}) == 8
     assert all(item["requirements"] for item in options)
 
 
