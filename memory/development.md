@@ -14,7 +14,9 @@
   and `short_name` so that they fit 375 px; the full names stay in “Вимоги методички”. The user requested commit and push to
   `001-mvp-checker` and reboots the Streamlit app personally. Published as
   fd7070b; CI passed and all nine guides were verified on the public site at 375
-  and 1440 px before any reboot, with synthetic documents only.
+  and 1440 px before any reboot, with synthetic documents only. The short
+  department names and the final spacing limits followed in 81c3cd8 (T042–T044),
+  verified on the public site at 375 px.
 - **T035–T037 AFM and ZI profiles (2026-12-12).** The user supplied seven more
   guides and chose three new profiles: AFM Financial Literacy control work, ZI
   Information Security Audit coursework, and one shared profile for laboratory
