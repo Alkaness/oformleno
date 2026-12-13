@@ -10,6 +10,7 @@ from oformleno.rules._body_text import body_paragraphs, finding, manual, paramet
 from oformleno.rules.r06_structural_headings import _key
 
 _REDUCED = ("reduced_spacing", "reduced_heading")
+_KINDS = {"multiple": "кратний", "exact": "точно", "at_least": "щонайменше"}
 
 
 def _parameters(rule):
@@ -31,6 +32,12 @@ def _parameters(rule):
 
 def _number(value):
     return str(round(float(value), 2)).replace(".", ",")
+
+
+def _shown(spacing):
+    if spacing.kind == "multiple":
+        return f"{_number(spacing.value)} рядка"
+    return f"{_KINDS[spacing.kind]} {_number(spacing.value)} пт"
 
 
 def _sources(document, heading, ruleset):
@@ -57,7 +64,7 @@ def _cells(document, table):
 
 
 def _check_reduced(document, rule, expected, reduced, sources):
-    """The supervisor may allow smaller spacing here, so only a value out of range is an error."""
+    """The supervisor may allow the reduced range here; any other spacing is an error."""
     low, high, _heading = reduced
     places = [("Список джерел", sources, True)]
     places += [
@@ -69,21 +76,21 @@ def _check_reduced(document, rule, expected, reduced, sources):
         outside, smaller = [], []
         for location, paragraph in members:
             spacing = document.effective_line_spacing(paragraph)
-            if not spacing.resolved or spacing.value.kind != "multiple":
+            if not spacing.resolved:
                 if place not in unclear:
                     unclear.append(place)
-            elif not low <= spacing.value.value <= expected:
-                outside.append((location, spacing.value.value))
-            elif spacing.value.value < expected:
+            elif spacing.value.kind == "multiple" and low <= spacing.value.value <= high:
                 smaller.append((location, spacing.value.value))
+            elif spacing.value.kind != "multiple" or spacing.value.value != expected:
+                outside.append((location, spacing.value))
         for location, value in outside if fixable else outside[:1]:
             yield finding(
                 rule,
                 location,
-                {"kind": "multiple", "value": value},
+                {"kind": value.kind, "value": value.value},
                 target,
-                f"{place}: міжрядковий інтервал {_number(value)} рядка; "
-                f"потрібно від {_number(low)} до {_number(expected)}.",
+                f"{place}: міжрядковий інтервал {_shown(value)}; потрібно {_number(expected)} "
+                f"або {_number(low)}–{_number(high)} за рішенням керівника.",
                 fixable=fixable and representable(expected, 240),
             )
         if smaller:
@@ -126,14 +133,13 @@ class BodyLineSpacingChecker:
                 continue
             value = spacing.value
             if value.kind != "multiple" or value.value != expected:
-                names = {"multiple": "кратний", "exact": "точно", "at_least": "щонайменше"}
                 unit = "рядка" if value.kind == "multiple" else "пт"
                 yield finding(
                     rule,
                     item.location,
                     {"kind": value.kind, "value": value.value},
                     {"kind": "multiple", "value": expected},
-                    f"Міжрядковий інтервал: {names[value.kind]} {value.value:g} {unit}; "
+                    f"Міжрядковий інтервал: {_KINDS[value.kind]} {value.value:g} {unit}; "
                     f"потрібно {expected:g} рядка.",
                     fixable=representable(expected, 240),
                 )

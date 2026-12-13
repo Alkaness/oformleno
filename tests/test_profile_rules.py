@@ -8,7 +8,7 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH as ALIGN
 from docx.opc.constants import RELATIONSHIP_TYPE
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
-from docx.shared import Mm
+from docx.shared import Mm, Pt
 from fixtures.make_profiles import P1, P3, P4, P5, P6, PROSE, formula, paragraph, picture, table
 
 from oformleno.engine import RuleEngine
@@ -122,9 +122,11 @@ def test_only_chapters_must_start_on_a_new_page_in_the_coursework():
         (0.9, "error"),
         (1.0, "warning"),
         (1.15, "warning"),
-        (1.3, "warning"),
+        (1.2, "error"),
+        (1.4, "error"),
         (1.5, None),
         (2, "error"),
+        (Pt(18), "error"),
     ),
 )
 @pytest.mark.parametrize("place", ("sources", "numbered", "table"))
@@ -170,7 +172,7 @@ def test_autofix_keeps_spacing_that_the_supervisor_may_have_allowed():
     document = Document()
     document.styles["Normal"].paragraph_format.line_spacing = 1.5
     paragraph(document, SOURCES, style="Heading 1")
-    for spacing in (1.0, 2.0):
+    for spacing in (1.15, 1.2, 2.0):
         paragraph(document, "Умовне джерело").paragraph_format.line_spacing = spacing
     stream = BytesIO()
     document.save(stream)
@@ -185,7 +187,7 @@ def test_autofix_keeps_spacing_that_the_supervisor_may_have_allowed():
         item.paragraph_format.line_spacing
         for item in Document(BytesIO(fixed.document_bytes)).paragraphs[1:]
     ]
-    assert spacings == [1.0, 1.5]
+    assert spacings == [1.15, 1.5, 1.5]
 
 
 # R11: headings.

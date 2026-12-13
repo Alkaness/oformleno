@@ -75,7 +75,9 @@ class Applicability(ConfigModel):
     discipline: NonBlank | None = None
     work_type: NonBlank | None = None
     year: Annotated[int, Field(strict=True, ge=2000, le=2100)] | None = None
-    short_name: NonBlank | None = None  # For the selector on a phone.
+    # Short labels for the selector on a phone.
+    short_department: NonBlank | None = None
+    short_name: NonBlank | None = None
     document_types: tuple[DocumentType, ...] = Field(min_length=1)
     note: NonBlank | None = None
 

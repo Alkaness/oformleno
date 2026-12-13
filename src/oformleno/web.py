@@ -126,6 +126,7 @@ def _option(profile) -> dict:
         "id": profile.id,
         "institution": key.institution,
         "department": key.department,
+        "short_department": key.short_department or key.department,
         "work": work,
         "short": key.short_name or work,
         "requirements": [rule.name for rule in profile.rules],

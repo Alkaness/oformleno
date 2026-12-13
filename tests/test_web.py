@@ -157,6 +157,9 @@ def test_selector_offers_every_guide_by_institution_department_and_work():
     short = [item["short"] for item in options]
     assert len(set(short)) == 9 and max(map(len, short)) <= 31  # Fits a phone 375 px wide.
     assert {"Аудит ІБ · курсова", "Аудит ІБ · лаб. 1–4"} <= set(short)
+    departments = {(item["department"], item["short_department"]) for item in options}
+    assert len(departments) == 6  # One short label for each department.
+    assert max(len(label) for _, label in departments) <= 33
     assert all(item["requirements"] for item in options)
 
 

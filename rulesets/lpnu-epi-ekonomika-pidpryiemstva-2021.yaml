@@ -17,6 +17,7 @@ applicability:
   discipline: "Економіка підприємства"
   work_type: "Курсовий проєкт"
   year: 2021
+  short_department: "Економіка підпр. та інвест. (ЕПІ)"
   short_name: "Економіка підпр. · курсовий"
   document_types: [course_project]
 # Технічний допуск MVP; це не цитата і не окрема вимога методички.

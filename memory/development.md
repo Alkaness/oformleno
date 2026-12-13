@@ -5,13 +5,13 @@
   Literacy with one set of rules; the formatting sections match word for word
   except the volume. For the ZI coursework the user decided: a missing new page is
   an error only for chapters and a warning for the introduction, conclusions and
-  source list; spacing from 1.0 to 1.5 in the source list and large tables is a
-  warning that quotes the supervisor clause, and only values outside that range are
-  errors. Two extensions are ours, not the user's: the warning also covers the
+  source list; spacing from 1.0 to 1.15 in the source list and large tables is a
+  warning that quotes the supervisor clause, exactly 1.5 is correct, and any other
+  value, including 1.2–1.4, is an error (this replaced the first 1.0–1.5 limit). Two extensions are ours, not the user's: the warning also covers the
   other named parts (contents, abstract, abbreviations, appendices), and every
   table counts as large because the guide gives no threshold. The laboratory rules
-  stay unchanged. The selector shows `applicability.short_name`; the full name
-  stays in “Вимоги методички”. The user requested commit and push to
+  stay unchanged. The selector shows `applicability.short_department`
+  and `short_name` so that they fit 375 px; the full names stay in “Вимоги методички”. The user requested commit and push to
   `001-mvp-checker` and reboots the Streamlit app personally. Published as
   fd7070b; CI passed and all nine guides were verified on the public site at 375
   and 1440 px before any reboot, with synthetic documents only.

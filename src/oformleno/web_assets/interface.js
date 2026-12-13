@@ -200,8 +200,9 @@ export default function ({ parentElement, data, setTriggerValue }) {
         show();
       };
       const fillDepartments = (chosen) => {
-        fill(department, names(unique(
-          profiles.filter((item) => item.institution === institution.value), "department")),
+        const offered = profiles.filter((item) => item.institution === institution.value);
+        fill(department, unique(offered, "department").map((name) => [name,
+          offered.find((item) => item.department === name).short_department ?? name]),
         chosen?.department);
         fillWorks(chosen?.id);
       };
