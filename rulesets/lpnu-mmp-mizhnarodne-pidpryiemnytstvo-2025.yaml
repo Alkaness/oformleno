@@ -14,6 +14,7 @@ applicability:
   discipline: "Міжнародне підприємництво"
   work_type: "Контрольна робота"
   year: 2025
+  short_name: "Міжнародне підпр. · контрольна"
   document_types: [control_work]
 # Технічний допуск MVP; це не цитата і не окрема вимога методички.
 tolerance_mm: 0.5

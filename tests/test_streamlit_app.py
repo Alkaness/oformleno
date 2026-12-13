@@ -100,7 +100,7 @@ def test_landing_lists_every_guide_that_the_checker_offers():
     html = landing().html_content
     items = re.findall(r"<li>(Кафедра [^<]+)</li>", html)
     profiles = view(checker())["profiles"]
-    assert len(items) == len(profiles) == 8
+    assert len(items) == len(profiles) == 9
     for profile in profiles:
         year = profile["work"].rsplit(" · ", 1)[1]
         discipline = profile["work"].split(" · ")[0] if profile["work"].count(" · ") == 2 else ""
@@ -115,7 +115,7 @@ def test_modules_loaded_before_a_deploy_are_replaced(monkeypatch):
     monkeypatch.delattr("oformleno.is_current")
     monkeypatch.delattr("oformleno.web.profile_options")
     try:
-        assert len(view(checker())["profiles"]) == 8
+        assert len(view(checker())["profiles"]) == 9
         assert sys.modules["oformleno.web"] is not loaded["oformleno.web"]
     finally:
         # Other tests hold classes of the first import.

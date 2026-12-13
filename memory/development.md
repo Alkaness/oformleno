@@ -1,5 +1,18 @@
 # Current user decisions
 
+- **T038–T040 second AFM guide, ZI coursework warnings, short names (2026-12-13).**
+  The user asked for AFM Startup Development Technologies next to Financial
+  Literacy with one set of rules; the formatting sections match word for word
+  except the volume. For the ZI coursework the user decided: a missing new page is
+  an error only for chapters and a warning for the introduction, conclusions and
+  source list; spacing from 1.0 to 1.5 in the source list and large tables is a
+  warning that quotes the supervisor clause, and only values outside that range are
+  errors. Two extensions are ours, not the user's: the warning also covers the
+  other named parts (contents, abstract, abbreviations, appendices), and every
+  table counts as large because the guide gives no threshold. The laboratory rules
+  stay unchanged. The selector shows `applicability.short_name`; the full name
+  stays in “Вимоги методички”. The user requested commit and push to
+  `001-mvp-checker` and reboots the Streamlit app personally.
 - **T035–T037 AFM and ZI profiles (2026-12-12).** The user supplied seven more
   guides and chose three new profiles: AFM Financial Literacy control work, ZI
   Information Security Audit coursework, and one shared profile for laboratory

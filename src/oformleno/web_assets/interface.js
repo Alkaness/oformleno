@@ -196,7 +196,7 @@ export default function ({ parentElement, data, setTriggerValue }) {
       };
       const fillWorks = (chosen) => {
         fill(work, profiles.filter((item) => item.institution === institution.value
-          && item.department === department.value).map((item) => [item.id, item.work]), chosen);
+          && item.department === department.value).map((item) => [item.id, item.short ?? item.work]), chosen);
         show();
       };
       const fillDepartments = (chosen) => {

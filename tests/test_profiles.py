@@ -6,7 +6,7 @@ from io import BytesIO
 import pytest
 from docx import Document
 from docx.shared import Pt
-from fixtures.make_profiles import DEMO, P1, P2, P7, PROFILES, RESIDUAL, make_profile
+from fixtures.make_profiles import DEMO, P1, P2, P5, P7, P8, PROFILES, RESIDUAL, make_profile
 
 from oformleno.engine import RuleEngine
 from oformleno.fixer import fix_document_bytes
@@ -54,7 +54,7 @@ def test_profiles_are_selectable_by_a_complete_key_with_eom_first():
         (key.institution, key.department, key.discipline, key.work_type, key.year)
         for key in (profile.applicability for profile in profiles)
     ]
-    assert len(set(keys)) == 8
+    assert len(set(keys)) == 9
     same_department = [key for key in keys if key[1].startswith("ММП")]
     assert len(same_department) == 2  # One department, two guides.
 
@@ -119,3 +119,13 @@ def test_requirements_missing_from_the_laboratory_guides_are_not_invented():
     document.sections[0].left_margin = Pt(10)
 
     assert violations(check(saved(document), P7)) == {}
+
+
+def test_both_afm_guides_share_one_set_of_rules():
+    def rules(identifier):
+        return [
+            (rule.id, rule.name, rule.params, rule.severity, rule.autofix, rule.quote)
+            for rule in load_ruleset(identifier).rules
+        ]
+
+    assert rules(P5) == rules(P8)

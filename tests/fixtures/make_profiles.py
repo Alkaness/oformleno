@@ -19,7 +19,8 @@ P4 = "lpnu-epi-ekonomika-pidpryiemstva-2021"
 P5 = "lpnu-afm-finansova-hramotnist-2026"
 P6 = "lpnu-zi-audyt-kursova-robota-2026"
 P7 = "lpnu-zi-audyt-laboratorni-2026"
-PROFILES = (P1, P2, P3, P4, P5, P6, P7)
+P8 = "lpnu-afm-tekhnolohii-rozrobky-startapiv-2025"
+PROFILES = (P1, P2, P3, P4, P5, P6, P7, P8)
 
 PROSE = "Згенерований абзац основного тексту описує умовні показники без реальних даних."
 # Errors and warnings in the demo, all repaired by autofix: P2 only recommends margins.
@@ -32,6 +33,7 @@ DEMO = {
     P6: {"R01": 1, "R02": 1, "R03": 1, "R04": 1, "R05": 1, "R12": 1},
     P7: {"R01": 1, "R03": 1, "R04": 1, "R05": 1},
 }
+DEMO[P8] = DEMO[P5]
 RESIDUAL = {
     P1: {"R07": 1, "R08": 1, "R09": 1, "R10": 1, "R11": 1, "R15": 1},
     P2: {},
@@ -41,6 +43,7 @@ RESIDUAL = {
     P6: {"R07": 1, "R08": 1, "R15": 1},
     P7: {},
 }
+RESIDUAL[P8] = RESIDUAL[P5]
 
 
 def paragraph(document, text="", *, align=None, indent=None, style=None, new_page=False):

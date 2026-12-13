@@ -217,7 +217,9 @@ class RuleEngine:
                 for item in checker.check(model, rule, ruleset):
                     if item.rule_id != rule.id:
                         raise ValueError("Висновок належить іншому правилу.")
-                    severity = "manual" if item.severity == "manual" else rule.severity
+                    # A checker may lower the severity of the rule, never raise it.
+                    lower = item.severity in ("manual", "warning")
+                    severity = item.severity if lower else rule.severity
                     checked_findings.append(
                         Finding.model_validate(
                             {

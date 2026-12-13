@@ -17,6 +17,7 @@ applicability:
   discipline: "Міжнародна економіка"
   work_type: "Індивідуальне (контрольне) завдання"
   year: 2026
+  short_name: "Міжнародна економіка · індивід."
   document_types: [control_work]
 # Технічний допуск MVP; це не цитата і не окрема вимога методички.
 tolerance_mm: 0.5

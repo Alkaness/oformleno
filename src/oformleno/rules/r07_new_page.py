@@ -6,7 +6,7 @@ from docx.text.paragraph import Paragraph
 from oformleno.engine import Location
 from oformleno.rules._body_text import finding, manual
 from oformleno.rules._page_geometry import GeometryUncertain, section_properties, sections
-from oformleno.rules.r06_structural_headings import heading_paragraphs
+from oformleno.rules.r06_structural_headings import _key, heading_paragraphs
 
 
 def _blocks(parent):
@@ -143,7 +143,8 @@ def _start_state(model, item, blocks, positions, boundaries):
 class NewPageChecker:
     def check(self, document, rule, ruleset):
         if (
-            set(rule.params) - {"style"} != {"start_on_new_page"}
+            set(rule.params) - {"style", "other_parts"} != {"start_on_new_page"}
+            or rule.params.get("other_parts", "warning") != "warning"
             or not isinstance(rule.params.get("style", "-"), str)
             or not rule.params.get("style", "-").strip()
             or rule.params.get("start_on_new_page") is not True
@@ -159,6 +160,7 @@ class NewPageChecker:
             boundaries = _section_boundaries(document)
         except GeometryUncertain:
             boundaries = None
+        titles = {_key(title) for title in ruleset.structural_headings}
         for item in heading_paragraphs(document, rule, ruleset):
             if item.reason:
                 yield manual(rule, item.location, item.reason)
@@ -171,10 +173,17 @@ class NewPageChecker:
                     "Розрив або межу сторінки неможливо надійно встановити без компонування.",
                 )
             elif not state:
+                # The guide may name only chapters; its other parts then get a warning.
+                customary = (
+                    "other_parts" in rule.params
+                    and _key("".join(run.text for run in item.runs)) in titles
+                )
                 yield finding(
                     rule,
                     item.location,
                     {"start_on_new_page": False},
                     {"start_on_new_page": True},
-                    "Перед структурним заголовком не задано початок нової сторінки.",
+                    "Перед структурним заголовком не задано початок нової сторінки."
+                    + (" Методичка цього прямо не вимагає, але так прийнято." if customary else ""),
+                    severity="warning" if customary else None,
                 )

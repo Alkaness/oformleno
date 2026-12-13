@@ -154,9 +154,9 @@ def body_paragraphs(model, rule, ruleset):
         )
 
 
-def parameter(rule, key):
+def parameter(rule, key, *, optional=()):
     if (
-        not {"role", key} <= set(rule.params) <= {"role", key, "body_styles"}
+        not {"role", key} <= set(rule.params) <= {"role", key, "body_styles", *optional}
         or rule.params.get("role") != "body"
     ):
         raise ValueError("Параметри правила основного тексту неповні або непідтримувані.")
@@ -187,10 +187,12 @@ def representable(value, units):
     return math.isfinite(scaled) and value == round(scaled) / units
 
 
-def finding(rule, location, actual, expected, message, *, manual=False, fixable=False):
+def finding(
+    rule, location, actual, expected, message, *, manual=False, fixable=False, severity=None
+):
     return Finding(
         rule_id=rule.id,
-        severity="manual" if manual else rule.severity,
+        severity="manual" if manual else severity or rule.severity,
         location=location,
         actual=actual,
         expected=expected,

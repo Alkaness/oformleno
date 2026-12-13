@@ -119,26 +119,22 @@ def clear_result(state: WebState) -> None:
     state.revision += 1
 
 
+def _option(profile) -> dict:
+    key = profile.applicability
+    work = " · ".join(str(part) for part in (key.discipline, key.work_type, key.year) if part)
+    return {
+        "id": profile.id,
+        "institution": key.institution,
+        "department": key.department,
+        "work": work,
+        "short": key.short_name or work,
+        "requirements": [rule.name for rule in profile.rules],
+    }
+
+
 def profile_options() -> list[dict]:
     """Guides for the selector, the default one first; no document data."""
-    return [
-        {
-            "id": profile.id,
-            "institution": profile.applicability.institution,
-            "department": profile.applicability.department,
-            "work": " · ".join(
-                str(part)
-                for part in (
-                    profile.applicability.discipline,
-                    profile.applicability.work_type,
-                    profile.applicability.year,
-                )
-                if part
-            ),
-            "requirements": [rule.name for rule in profile.rules],
-        }
-        for profile in selectable_rulesets()
-    ]
+    return [_option(profile) for profile in selectable_rulesets()]
 
 
 def view_data(state: WebState) -> dict:

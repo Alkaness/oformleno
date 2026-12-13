@@ -153,7 +153,10 @@ def test_incomplete_checks_remain_manual_in_web_view():
 def test_selector_offers_every_guide_by_institution_department_and_work():
     options = web.profile_options()
     assert options[0]["id"] == DEFAULT_RULESET_ID
-    assert len({(item["institution"], item["department"], item["work"]) for item in options}) == 8
+    assert len({(item["institution"], item["department"], item["work"]) for item in options}) == 9
+    short = [item["short"] for item in options]
+    assert len(set(short)) == 9 and max(map(len, short)) <= 31  # Fits a phone 375 px wide.
+    assert {"Аудит ІБ · курсова", "Аудит ІБ · лаб. 1–4"} <= set(short)
     assert all(item["requirements"] for item in options)
 
 

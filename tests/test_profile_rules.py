@@ -12,6 +12,7 @@ from docx.shared import Mm
 from fixtures.make_profiles import P1, P3, P4, P5, P6, PROSE, formula, paragraph, picture, table
 
 from oformleno.engine import RuleEngine
+from oformleno.fixer import fix_document_bytes
 from oformleno.ruleset import load_ruleset
 
 SOURCES = "СПИСОК ВИКОРИСТАНИХ ДЖЕРЕЛ"
@@ -101,6 +102,90 @@ def test_figure_captions_written_like_the_example_in_each_guide(caption, wrong_f
 
     for identifier in (P5, P6):
         assert len(errors(document, identifier, "R08")) == (identifier == wrong_for)
+
+
+# R07 and R05 of the ZI coursework: what the guide requires and what is only customary.
+def test_only_chapters_must_start_on_a_new_page_in_the_coursework():
+    document = Document()
+    for title in ("ЗМІСТ", "ВСТУП", "РОЗДІЛ 1. УМОВНА ЧАСТИНА", "ВИСНОВКИ", SOURCES):
+        paragraph(document, title, style="Heading 1")
+        paragraph(document, PROSE)
+
+    severities = [severity for severity, _ in run(document, P6, "R07")]
+    assert severities == ["warning", "error", "warning", "warning"]
+    assert [severity for severity, _ in run(document, P1, "R07")] == ["error"] * 4
+
+
+@pytest.mark.parametrize(
+    ("spacing", "expected"),
+    (
+        (0.9, "error"),
+        (1.0, "warning"),
+        (1.15, "warning"),
+        (1.3, "warning"),
+        (1.5, None),
+        (2, "error"),
+    ),
+)
+@pytest.mark.parametrize("place", ("sources", "numbered", "table"))
+def test_coursework_spacing_where_the_supervisor_decides(spacing, expected, place):
+    document = Document()
+    document.styles["Normal"].paragraph_format.line_spacing = 1.5
+    if place == "table":
+        cells = [cell.paragraphs[0] for cell in table(document)._cells]
+    else:
+        paragraph(document, SOURCES, style="Heading 1")
+        style = "List Number" if place == "numbered" else None
+        cells = [paragraph(document, f"Умовне джерело {n}", style=style) for n in (1, 2)]
+    for cell in cells:
+        cell.paragraph_format.line_spacing = spacing
+
+    found = run(document, P6, "R05")
+    # Every wrong entry is an error of its own; a table or an allowed list is reported once.
+    count = 2 if expected == "error" and place != "table" else 1
+    assert [severity for severity, _ in found] == ([expected] * count if expected else [])
+
+
+def test_reduced_spacing_is_still_an_error_in_the_text_and_appendices():
+    document = Document()
+    document.styles["Normal"].paragraph_format.line_spacing = 1.0
+    paragraph(document, PROSE)
+    paragraph(document, SOURCES, style="Heading 1")
+    paragraph(document, "Умовне джерело")
+    paragraph(document, "Додаток А", style="Heading 1")
+    paragraph(document, PROSE)
+
+    assert [severity for severity, _ in run(document, P6, "R05")] == ["error", "error", "warning"]
+
+
+def test_unknown_table_spacing_is_one_manual_check():
+    document = Document()
+    table(document)
+    table(document)
+
+    assert run(document, P6, "R05") == [("manual", None)]
+
+
+def test_autofix_keeps_spacing_that_the_supervisor_may_have_allowed():
+    document = Document()
+    document.styles["Normal"].paragraph_format.line_spacing = 1.5
+    paragraph(document, SOURCES, style="Heading 1")
+    for spacing in (1.0, 2.0):
+        paragraph(document, "Умовне джерело").paragraph_format.line_spacing = spacing
+    stream = BytesIO()
+    document.save(stream)
+
+    fixed = fix_document_bytes(
+        stream.getvalue(),
+        load_ruleset(P6),
+        document_type="course_project",
+        body_text_mode="ordinary",
+    )
+    spacings = [
+        item.paragraph_format.line_spacing
+        for item in Document(BytesIO(fixed.document_bytes)).paragraphs[1:]
+    ]
+    assert spacings == [1.0, 1.5]
 
 
 # R11: headings.

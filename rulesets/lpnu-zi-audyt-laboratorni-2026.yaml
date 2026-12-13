@@ -23,6 +23,7 @@ applicability:
   discipline: "Аудит, ліцензування та акредитація інформаційної безпеки"
   work_type: "Лабораторні роботи №1–4"
   year: 2026
+  short_name: "Аудит ІБ · лаб. 1–4"
   document_types: [laboratory_report]
 # Технічний допуск MVP; це не цитата і не окрема вимога методички.
 tolerance_mm: 0.5

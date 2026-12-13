@@ -14,6 +14,7 @@ applicability:
   discipline: "Аудит, ліцензування та акредитація інформаційної безпеки"
   work_type: "Курсова робота"
   year: 2026
+  short_name: "Аудит ІБ · курсова"
   document_types: [course_project]
 # Технічний допуск MVP; це не цитата і не окрема вимога методички.
 tolerance_mm: 0.5
@@ -70,7 +71,8 @@ rules:
 
   - id: R05
     name: Міжрядковий інтервал основного тексту
-    params: {role: body, line_spacing: 1.5}
+    # Рішення user: у списку джерел і таблицях 1,0–1,5 — не помилка, а попередження.
+    params: {role: body, line_spacing: 1.5, reduced_spacing: [1.0, 1.15], reduced_heading: СПИСОК ВИКОРИСТАНИХ ДЖЕРЕЛ}
     severity: error
     autofix: true
     source_id: methodics
@@ -80,7 +82,8 @@ rules:
 
   - id: R07
     name: Початок розділу
-    params: {start_on_new_page: true}
+    # Рішення user: помилка лише для розділів, для інших частин — попередження.
+    params: {start_on_new_page: true, other_parts: warning}
     severity: error
     autofix: false
     source_id: methodics
