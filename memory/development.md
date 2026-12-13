@@ -12,7 +12,9 @@
   table counts as large because the guide gives no threshold. The laboratory rules
   stay unchanged. The selector shows `applicability.short_name`; the full name
   stays in “Вимоги методички”. The user requested commit and push to
-  `001-mvp-checker` and reboots the Streamlit app personally.
+  `001-mvp-checker` and reboots the Streamlit app personally. Published as
+  fd7070b; CI passed and all nine guides were verified on the public site at 375
+  and 1440 px before any reboot, with synthetic documents only.
 - **T035–T037 AFM and ZI profiles (2026-12-12).** The user supplied seven more
   guides and chose three new profiles: AFM Financial Literacy control work, ZI
   Information Security Audit coursework, and one shared profile for laboratory
